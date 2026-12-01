@@ -1,0 +1,47 @@
+{
+  "file": {
+    "tests\\risultati\\sessione_01_seed_20261128.html": {
+      "esercizi_verificati": 230,
+      "commenti_caso": 460,
+      "problemi_documento": [],
+      "ok": 230,
+      "errori": 0
+    },
+    "tests\\risultati\\sessione_02_seed_88117.html": {
+      "esercizi_verificati": 230,
+      "commenti_caso": 460,
+      "problemi_documento": [],
+      "ok": 230,
+      "errori": 0
+    }
+  },
+  "casi_totali": 460,
+  "per_tipologia": {
+    "fis_F01": 20,
+    "fis_F02": 20,
+    "fis_F03": 20,
+    "fis_F04": 20,
+    "fis_F05": 20,
+    "fis_F06": 20,
+    "fis_F07": 20,
+    "fis_F08": 20,
+    "fis_F09": 20,
+    "fis_F10": 20,
+    "fis_F11": 20,
+    "fis_F12": 20,
+    "fis_F13": 20,
+    "fis_F14": 20,
+    "fis_F15": 20,
+    "mat_A": 20,
+    "mat_B": 20,
+    "mat_C": 20,
+    "mat_D": 20,
+    "mat_E": 20,
+    "mat_F": 20,
+    "mat_G": 20,
+    "mat_H": 20
+  },
+  "errori_per_tipologia": {},
+  "errori": 0,
+  "dettagli": []
+}

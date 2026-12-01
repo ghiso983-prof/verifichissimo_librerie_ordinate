@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "library": {"id": "equazioni_primo", "name": "Equazioni di primo grado", "description": "Equazioni lineari intere e fratte con classificazione completa."},
+  "exercises": [
+    {
+      "id":"equazioni_primo.livello1.es1","name":"Equazione determinata","level":"livello1","description":"Risolvi una equazione lineare intera determinata.",
+      "parameters":[],"fields":[],"source":{"file":"Dati/Librerie/Matematica/Numeri casuali/equazioni_primo.json","symbol":"livello1.es1"},
+      "generator":{"language":"python","entry_point":"livello1.es1","dependencies":[{"module":"random"}],"code":"import random\nclass livello1:\n @staticmethod\n def es1():\n  rng=random.Random(); a=rng.randint(2,8); b=rng.randint(-12,12); x=rng.randint(-8,8)\n  c=a*x+b\n  testo=f'Risolvi: {a}x + {b} = {c}'\n  return [testo,f'<p>{a}x={c-b}; x={x}</p>',str(x)]"}
+    },
+    {
+      "id":"equazioni_primo.livello2.es1","name":"Equazione impossibile","level":"livello2","description":"Riconosci una equazione lineare priva di soluzioni.",
+      "parameters":[],"fields":[],"source":{"file":"Dati/Librerie/Matematica/Numeri casuali/equazioni_primo.json","symbol":"livello2.es1"},
+      "generator":{"language":"python","entry_point":"livello2.es1","dependencies":[{"module":"random"}],"code":"import random\nclass livello2:\n @staticmethod\n def es1():\n  rng=random.Random(); a=rng.randint(2,9); b=rng.randint(-8,8); d=rng.randint(1,9)\n  testo=f'Risolvi: {a}(x+{b}) = {a}x + {d}'\n  return [testo,f'<p>Eliminando le parentesi si ottiene {a}x+{a*b}={a}x+{d}; i termini in x si cancellano e {a*b}\u2260{d}; nessuna soluzione.</p>','insieme vuoto']"}
+    }
+  ]
+}

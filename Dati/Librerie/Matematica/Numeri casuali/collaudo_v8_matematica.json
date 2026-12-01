@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0",
+  "library": {
+    "id": "collaudo_v8_matematica",
+    "name": "collaudo_v8_matematica",
+    "description": "Libreria di collaudo V8 - sola matematica: 8 tipologie, un generatore ciascuna."
+  },
+  "exercises": [
+    {
+      "id": "collaudo_v8_matematica.livellobase.es1",
+      "name": "mat_A: Espressioni numeriche con frazioni e parentesi",
+      "level": "livellobase",
+      "description": "Collaudo V8 - mat_A: Espressioni numeriche con frazioni e parentesi. Dati casuali a ogni generazione.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/collaudo_v8_matematica.json",
+        "symbol": "es1"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "es1",
+        "code": "from metodi.collaudo_v8_matematica import mat_A\n\ndef es1():\n    return mat_A()\n",
+        "dependencies": [
+          {
+            "module": "metodi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collaudo_v8_matematica.livellobase.es2",
+      "name": "mat_B: Frazioni letterali e termini simili",
+      "level": "livellobase",
+      "description": "Collaudo V8 - mat_B: Frazioni letterali e termini simili. Dati casuali a ogni generazione.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/collaudo_v8_matematica.json",
+        "symbol": "es2"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "es2",
+        "code": "from metodi.collaudo_v8_matematica import mat_B\n\ndef es2():\n    return mat_B()\n",
+        "dependencies": [
+          {
+            "module": "metodi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collaudo_v8_matematica.livellobase.es3",
+      "name": "mat_C: Equazioni di primo grado con frazioni",
+      "level": "livellobase",
+      "description": "Collaudo V8 - mat_C: Equazioni di primo grado con frazioni. Dati casuali a ogni generazione.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/collaudo_v8_matematica.json",
+        "symbol": "es3"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "es3",
+        "code": "from metodi.collaudo_v8_matematica import mat_C\n\ndef es3():\n    return mat_C()\n",
+        "dependencies": [
+          {
+            "module": "metodi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collaudo_v8_matematica.livellobase.es4",
+      "name": "mat_D: Equazioni razionali e condizioni di esistenza",
+      "level": "livellobase",
+      "description": "Collaudo V8 - mat_D: Equazioni razionali e condizioni di esistenza. Dati casuali a ogni generazione.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/collaudo_v8_matematica.json",
+        "symbol": "es4"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "es4",
+        "code": "from metodi.collaudo_v8_matematica import mat_D\n\ndef es4():\n    return mat_D()\n",
+        "dependencies": [
+          {
+            "module": "metodi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collaudo_v8_matematica.livellobase.es5",
+      "name": "mat_E: Equazioni di secondo grado passo passo",
+      "level": "livellobase",
+      "description": "Collaudo V8 - mat_E: Equazioni di secondo grado passo passo. Dati casuali a ogni generazione.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/collaudo_v8_matematica.json",
+        "symbol": "es5"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "es5",
+        "code": "from metodi.collaudo_v8_matematica import mat_E\n\ndef es5():\n    return mat_E()\n",
+        "dependencies": [
+          {
+            "module": "metodi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collaudo_v8_matematica.livellobase.es6",
+      "name": "mat_F: Disequazioni di primo grado",
+      "level": "livellobase",
+      "description": "Collaudo V8 - mat_F: Disequazioni di primo grado. Dati casuali a ogni generazione.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/collaudo_v8_matematica.json",
+        "symbol": "es6"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "es6",
+        "code": "from metodi.collaudo_v8_matematica import mat_F\n\ndef es6():\n    return mat_F()\n",
+        "dependencies": [
+          {
+            "module": "metodi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collaudo_v8_matematica.livellobase.es7",
+      "name": "mat_G: Disequazioni di secondo grado",
+      "level": "livellobase",
+      "description": "Collaudo V8 - mat_G: Disequazioni di secondo grado. Dati casuali a ogni generazione.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/collaudo_v8_matematica.json",
+        "symbol": "es7"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "es7",
+        "code": "from metodi.collaudo_v8_matematica import mat_G\n\ndef es7():\n    return mat_G()\n",
+        "dependencies": [
+          {
+            "module": "metodi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collaudo_v8_matematica.livellobase.es8",
+      "name": "mat_H: Disequazioni razionali",
+      "level": "livellobase",
+      "description": "Collaudo V8 - mat_H: Disequazioni razionali. Dati casuali a ogni generazione.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/collaudo_v8_matematica.json",
+        "symbol": "es8"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "es8",
+        "code": "from metodi.collaudo_v8_matematica import mat_H\n\ndef es8():\n    return mat_H()\n",
+        "dependencies": [
+          {
+            "module": "metodi"
+          }
+        ]
+      }
+    }
+  ]
+}

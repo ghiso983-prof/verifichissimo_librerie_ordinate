@@ -1,0 +1,1342 @@
+"""Generatori matematici V8 per la libreria unica di collaudo.
+
+Ogni funzione restituisce ``[testo, soluzione]`` con HTML inline.  Il testo
+comincia sempre dal commento ``testo_con_caso`` e la soluzione contiene un
+unico marcatore ``data-v8='risultato'``.  I risultati marcati sono ASCII:
+``sqrt(...)``, ``U``, ``+oo``, ``-oo``, ``<=`` e ``>=``.
+"""
+
+from __future__ import annotations
+
+import math
+import os
+import random
+import re
+import sys
+from fractions import Fraction
+from typing import Any, Iterable
+
+# La cartella ``metodi`` è già in sys.path nell'applicazione; le righe
+# seguenti rendono il modulo importabile anche nei controlli da riga di comando.
+_CARTELLA_METODI = os.path.dirname(os.path.abspath(__file__))
+_RADICE_PROGETTO = os.path.dirname(_CARTELLA_METODI)
+for _percorso in (_RADICE_PROGETTO, _CARTELLA_METODI):
+    if _percorso not in sys.path:
+        sys.path.insert(0, _percorso)
+
+from collaudo_v8_comune import (  # noqa: E402
+    fmt,
+    frazione_html,
+    mml,
+    mml_eq,
+    nuovo_valore,
+    passaggi,
+    risultato,
+    testo_con_caso,
+)
+from Frazioni import (  # noqa: E402
+    FrazioneAlgebrica,
+    elimina_denominatori,
+    risolvi_equazione_fratta,
+    studia_segno,
+)
+from Frazioni.risolutori import da_espressione  # noqa: E402
+from Grafica import (  # noqa: E402
+    IntervalloGrafico,
+    PuntoRetta,
+    da_studio_segno,
+    retta_numerica,
+    tabella_segno,
+)
+from Motore import espressioni, equazioni, parse  # noqa: E402
+from Motore import Granularita  # noqa: E402
+from Motore import CATEGORIE as CATEGORIE_MOTORE  # noqa: E402
+from Motore.nodi import Numero, sostituisci_variabile, testo as testo_nodo, valore_esatto  # noqa: E402
+from metodi import frac, polix, semplifica_radice  # noqa: E402
+
+
+# ---------------------------------------------------------------------------
+# Insiemi di valori già usati (una famiglia per tipologia)
+# ---------------------------------------------------------------------------
+
+_USATI_A: set[str] = set()
+_USATI_B: set[tuple[str, str]] = set()
+_USATI_C: set[tuple[str, str]] = set()
+_USATI_D: set[tuple[str, bool]] = set()
+_USATI_E: set[tuple[str, str]] = set()
+_USATI_F: set[tuple[str, str]] = set()
+_USATI_G: set[tuple[str, str]] = set()
+_USATI_H: set[tuple[str, str]] = set()
+
+_OP_MML = {"=": "=", "<": "<", ">": ">", "<=": "≤", ">=": "≥"}
+_OP_INVERSO = {"<": ">", ">": "<", "<=": ">=", ">=": "<=", "=": "="}
+
+
+# ---------------------------------------------------------------------------
+# Formattazione condivisa
+# ---------------------------------------------------------------------------
+
+
+def _frazione_ascii(valore: Any) -> str:
+    """Rappresentazione esatta ASCII di un numero razionale."""
+    if isinstance(valore, Fraction):
+        frazione = valore
+    elif isinstance(valore, frac):
+        frazione = Fraction(valore.segno * valore.n, valore.d)
+    else:
+        frazione = Fraction(str(valore))
+    return str(frazione)
+
+
+def _par(valore: Any) -> str:
+    testo_valore = _frazione_ascii(valore)
+    return f"({testo_valore})" if testo_valore.startswith("-") else testo_valore
+
+
+def _ripulisci_testo(espressione: str) -> str:
+    """Elimina le sequenze ``+-``/``--`` prodotte dal testo dell'AST."""
+    precedente = None
+    corrente = str(espressione)
+    while precedente != corrente:
+        precedente = corrente
+        corrente = (
+            corrente.replace("+ -", "-").replace("- +", "-")
+            .replace("+-", "-").replace("-+", "-").replace("--", "+")
+        )
+    return corrente
+
+
+def _mml(espressione: str) -> str:
+    """MathML dei renderer comuni, con input ASCII lato chiamante."""
+    convertita = (
+        str(espressione)
+        .replace("<=", "≤")
+        .replace(">=", "≥")
+    )
+    convertita = re.sub(r"sqrt\((\d+)\)", r"√(\1)", convertita)
+    convertita = re.sub(r"sqrt\((\d+/\d+)\)", r"√(\1)", convertita)
+    return mml(convertita)
+
+
+def _mml_eq(sinistra: str, operatore: str, destra: str) -> str:
+    simbolo = _OP_MML.get(operatore, operatore)
+    return mml_eq(f"{sinistra}{simbolo}{destra}")
+
+
+def _mml_equazione(equazione_testo: str) -> str:
+    """Converte un'equazione/disequazione ASCII nel renderer MathML comune."""
+    for operatore in ("<=", ">=", "<", ">", "="):
+        if operatore in equazione_testo:
+            sinistra, destra = equazione_testo.split(operatore, 1)
+            return _mml_eq(sinistra, operatore, destra)
+    return _mml(equazione_testo)
+
+
+def _mml_nodo(nodo: Any) -> str:
+    """MathML di un nodo del motore, senza doppi segni nel rendering."""
+    try:
+        return _mml(_ripulisci_testo(testo_nodo(nodo)))
+    except Exception:
+        return espressioni.da_nodo(nodo).a_mathml()
+
+
+def _termino(coefficiente: Any, parte: str = "", primo: bool = False) -> str:
+    """Termine ASCII con segno già assorbito, senza ``+ -``."""
+    coeff = Fraction(str(coefficiente)) if not isinstance(coefficiente, Fraction) else coefficiente
+    if coeff == 0:
+        return ""
+    segno = "-" if coeff < 0 else ("" if primo else "+")
+    assoluto = abs(coeff)
+    valore = _frazione_ascii(assoluto)
+    if parte == "x":
+        corpo = "x" if assoluto == 1 else f"{valore}*x"
+    elif parte == "x^2":
+        corpo = "x^2" if assoluto == 1 else f"{valore}*x^2"
+    elif parte:
+        corpo = f"{valore}*{parte}"
+    else:
+        corpo = valore
+    return segno + corpo
+
+
+def _somma_termini(termini: Iterable[tuple[Any, str]]) -> str:
+    parti: list[str] = []
+    for coefficiente, parte in termini:
+        termine = _termino(coefficiente, parte, primo=not parti)
+        if termine:
+            parti.append(termine)
+    return "".join(parti) or "0"
+
+
+def _polinomio_ascii(polinomio: polix) -> str:
+    """Polinomio ASCII con ``*x`` esplicito e frazioni già ridotte."""
+    coefficienti = [Fraction(str(c)) for c in polinomio.p]
+    termini: list[tuple[Fraction, str]] = []
+    for grado in range(len(coefficienti) - 1, -1, -1):
+        coeff = coefficienti[grado]
+        if coeff == 0:
+            continue
+        parte = "" if grado == 0 else ("x" if grado == 1 else f"x^{grado}")
+        termini.append((coeff, parte))
+    return _somma_termini(termini)
+
+
+def _polinomio_di(espressione_testo: str) -> polix:
+    return polix.parse(_ripulisci_testo(espressione_testo))
+
+
+def _mcm_denominatori(*valori: Any) -> int:
+    denominatori = [Fraction(str(v)).denominator for v in valori]
+    return math.lcm(*denominatori) if denominatori else 1
+
+
+def _radici_ascii(radici: Iterable[Any]) -> list[str]:
+    risultato: list[str] = []
+    for radice in radici:
+        testo_radice = str(radice)
+        testo_radice = re.sub(r"(?<![\d/])1(?=√)", "", testo_radice)
+        testo_radice = re.sub(r"(\d+)√(\d+)", r"\1*sqrt(\2)", testo_radice)
+        testo_radice = re.sub(r"√(\d+)", r"sqrt(\1)", testo_radice)
+        risultato.append(testo_radice)
+    return risultato
+
+
+def _formatta_intervallo(inizio: Any, fine: Any, aperto_inizio: bool,
+                         aperto_fine: bool) -> str:
+    sinistra = "-oo" if inizio is None else _frazione_ascii(inizio)
+    destra = "+oo" if fine is None else _frazione_ascii(fine)
+    aperto_sx = "(" if aperto_inizio else "["
+    aperto_dx = ")" if aperto_fine else "]"
+    return f"{aperto_sx}{sinistra};{destra}{aperto_dx}"
+
+
+def _intervallo_ascii(intervallo: Any) -> str:
+    return _formatta_intervallo(
+        intervallo.inizio, intervallo.fine,
+        intervallo.aperto_inizio, intervallo.aperto_fine,
+    )
+
+
+def _intervalli_ascii(intervalli: Iterable[Any]) -> str:
+    """Unisce intervalli consecutivi chiusi sullo stesso estremo."""
+    parti: list[list[Any]] = [
+        [i.inizio, i.fine, i.aperto_inizio, i.aperto_fine] for i in intervalli
+    ]
+    uniti: list[list[Any]] = []
+    for corrente in parti:
+        if uniti:
+            precedente = uniti[-1]
+            if (precedente[1] is not None and corrente[0] is not None
+                    and precedente[1] == corrente[0]
+                    and not precedente[3] and not corrente[2]):
+                uniti[-1] = [precedente[0], corrente[1],
+                             precedente[2], corrente[3]]
+                continue
+        uniti.append(corrente)
+    elementi = [_formatta_intervallo(*parte) for parte in uniti]
+    return "U".join(elementi) if elementi else "impossibile"
+
+
+def _risultato_ascii(valore: Any) -> str:
+    """Marcatore finale senza escape HTML: i valori sono tutti ASCII generati."""
+    return f"<span data-v8='risultato'>{valore}</span>"
+
+
+def _seppara_frazione(frazione_testo: str) -> tuple[str, str]:
+    """Suddivide ``(numeratore)/(denominatore)`` senza contare le parentesi interne."""
+    testo = frazione_testo.strip()
+    profondita = 0
+    chiusura = None
+    for indice, carattere in enumerate(testo):
+        if carattere == "(":
+            profondita += 1
+        elif carattere == ")":
+            profondita -= 1
+            if profondita == 0:
+                chiusura = indice
+                break
+    if chiusura is None or testo[chiusura + 1:chiusura + 3] != "/(":
+        raise ValueError(f"Frazione non riconosciuta: {frazione_testo}")
+    return testo[1:chiusura], testo[chiusura + 2:]
+
+
+def _righe_passaggi(righe: Iterable[str]) -> str:
+    """Scarta righe vuote o ripetute mantenendo l'ordine."""
+    pulite: list[str] = []
+    viste: set[str] = set()
+    for riga in righe:
+        contenuto = str(riga).strip()
+        if not contenuto or contenuto in viste or "None" in contenuto:
+            continue
+        viste.add(contenuto)
+        pulite.append(contenuto)
+    return passaggi(*pulite)
+
+
+def _x_più(valore: Any) -> str:
+    f = Fraction(str(valore))
+    if f == 0:
+        return "x"
+    return f"x+{_frazione_ascii(f)}" if f > 0 else f"x-{_frazione_ascii(-f)}"
+
+
+def _x_meno(valore: Any) -> str:
+    f = Fraction(str(valore))
+    if f == 0:
+        return "x"
+    return f"x-{_frazione_ascii(f)}" if f > 0 else f"x+{_frazione_ascii(-f)}"
+
+
+def _valore_membro(equazione: equazioni, lato: str, valore: Fraction) -> Fraction:
+    radice = equazione.sinistra.radice if lato == "sinistra" else equazione.destra.radice
+    sostituita = sostituisci_variabile(radice, "x", Numero(Fraction(valore)))
+    return espressioni(sostituita).valore_esatto()
+
+
+def _passaggi_numerici(espressione_testo: str, modalita: str) -> tuple[list[Any], Fraction]:
+    espr = espressioni(espressione_testo)
+    granularita = (
+        Granularita.raggruppati(CATEGORIE_MOTORE)
+        if modalita == "multi"
+        else Granularita.uno(CATEGORIE_MOTORE)
+    )
+    sequenza = espr.semplifica_passaggi(granularita, massimo_passaggi=80)
+    valore = espr.risultato()
+    if not isinstance(valore, Fraction):
+        raise ValueError("L'espressione numerica non ha un valore esatto.")
+    return sequenza, valore
+
+
+# ---------------------------------------------------------------------------
+# mat_A — espressioni numeriche
+# ---------------------------------------------------------------------------
+
+
+def _genera_A_testo() -> str:
+    k1 = random.randint(2, 4)
+    n1 = k1 * random.randint(1, 3)
+    d1 = k1 * random.randint(1, 3)
+    k2 = random.randint(2, 4)
+    n2 = k2 * random.randint(1, 3)
+    d2 = k2 * random.randint(1, 3)
+    p, q, r = random.randint(2, 8), random.randint(2, 9), random.randint(2, 9)
+    u, v = random.randint(2, 9), random.randint(2, 9)
+    t = random.randint(2, 9)
+    w = random.randint(2, 9)
+    while w == t:
+        w = random.randint(2, 9)
+    base, esponente = random.randint(2, 6), random.choice((2, 3))
+    return (
+        f"(({n1}/{d1})*(({p}+({q}-{r}))+({u}-{v})))"
+        f"-(({n2}/{d2})/({t}-{w}))+({base}^{esponente})"
+    )
+
+
+def mat_A() -> list[str]:
+    """Espressioni numeriche in modalità ``uno`` o ``multi``."""
+    variante = random.choice(("uno", "multi"))
+    espr = ""
+    sequenza: list[Any] = []
+    valore: Fraction | None = None
+    for _ in range(240):
+        candidata = nuovo_valore(_genera_A_testo, _USATI_A)
+        try:
+            passi, risultato_esatto = _passaggi_numerici(candidata, variante)
+        except Exception:
+            continue
+        if variante == "multi" and (not passi or len(passi[0].operazioni) < 2):
+            continue
+        espr, sequenza, valore = candidata, passi, risultato_esatto
+        break
+    if valore is None:
+        variante = "uno"
+        espr = nuovo_valore(_genera_A_testo, _USATI_A)
+        sequenza, valore = _passaggi_numerici(espr, variante)
+    _USATI_A.add(espr)
+
+    corpo = f"<p>Valuta l'espressione numerica seguente ({variante} operazione/i per passaggio).</p>"
+    corpo += f"<p>{_mml(espr)}</p>"
+    righe = [f"Espressione iniziale: {_mml(espr)}"]
+    for passaggio in sequenza:
+        righe.append(
+            f"{_ripulisci_testo(passaggio.descrizione)}: {_mml_nodo(passaggio.prima)} "
+            f"→ {_mml_nodo(passaggio.dopo)}"
+        )
+    righe.append(f"Valore esatto: {_mml(_frazione_ascii(valore))}")
+    soluzione = (
+        "<p>Svolgimento ordinato dei calcoli:</p>"
+        + _righe_passaggi(righe)
+        + "<p>Risultato finale: " + _risultato_ascii(_frazione_ascii(valore)) + "</p>"
+    )
+    return [testo_con_caso("mat_A", {"variante": variante, "espressione": espr}, corpo), soluzione]
+
+
+# ---------------------------------------------------------------------------
+# mat_B — frazioni letterali e termini simili
+# ---------------------------------------------------------------------------
+
+
+def _frazione_grezza() -> tuple[int, int]:
+    denominatore = random.choice((2, 3, 4, 5, 6, 8, 9, 12))
+    numeratore = random.randint(1, 4 * denominatore)
+    if math.gcd(numeratore, denominatore) == 1 and random.random() < 0.65:
+        fattore = random.choice((2, 3))
+        numeratore *= fattore
+        denominatore *= fattore
+    return numeratore, denominatore
+
+
+def _genera_B() -> tuple[str, str]:
+    variante = random.choice(("raccolta", "opposti", "coefficienti", "distribuzione", "segni"))
+    n1, d1 = _frazione_grezza()
+    n2, d2 = _frazione_grezza()
+    n3, d3 = _frazione_grezza()
+    n4, d4 = _frazione_grezza()
+    f1, f2, f3, f4 = (f"{n1}/{d1}", f"{n2}/{d2}", f"{n3}/{d3}", f"{n4}/{d4}")
+    if variante == "raccolta":
+        espr = f"{f1}*x+{f2}*x+{f3}-{f4}"
+    elif variante == "opposti":
+        espr = f"{f1}*x+{f2}*x-{f2}*x+{f3}-{f4}"
+    elif variante == "coefficienti":
+        espr = f"{f1}*x-{f2}*x+{f3}"
+    elif variante == "distribuzione":
+        espr = f"({f1})*(x+{f3})-{f2}*x+{f4}"
+    else:
+        espr = f"-{f1}*x+{f2}*x-{f3}+{f4}"
+    return espr, variante
+
+
+def _frazioni_esplicite(espressione: str) -> list[tuple[int, int]]:
+    coppie: list[tuple[int, int]] = []
+    viste: set[tuple[int, int]] = set()
+    for numeratore, denominatore in re.findall(r"(?<![\d/])(\d+)/(\d+)", espressione):
+        coppia = (int(numeratore), int(denominatore))
+        if coppia not in viste:
+            viste.add(coppia)
+            coppie.append(coppia)
+    return coppie
+
+
+def mat_B() -> list[str]:
+    """Semplificazione esplicita di frazioni letterali e termini simili."""
+    espr = ""
+    for _ in range(200):
+        candidata, variante_candidata = nuovo_valore(_genera_B, _USATI_B)
+        try:
+            polinomio = _polinomio_di(candidata)
+        except Exception:
+            continue
+        coefficienti = [Fraction(str(c)) for c in polinomio.p]
+        if len(coefficienti) < 2 or coefficienti[-1] == 0 or coefficienti[0] == 0:
+            continue
+        espr, variante_scelta = candidata, variante_candidata
+        break
+    else:
+        espr, variante_scelta = "2/4*x+2/6*x+3/4-1/2", "raccolta"
+    _USATI_B.add((espr, variante_scelta))
+
+    coppie = _frazioni_esplicite(espr)
+    mappa: dict[str, str] = {}
+    righe = [
+        "Espressione di partenza, con le frazioni ancora non ridotte: "
+        + _mml(espr)
+        + f" (struttura: {variante_scelta})"
+    ]
+    ridotte: list[str] = []
+    for numeratore, denominatore in coppie:
+        originale = f"{numeratore}/{denominatore}"
+        frazione = frac(numeratore, denominatore)
+        semplificata = frazione.semplifica()
+        ascii_ridotta = _frazione_ascii(semplificata)
+        mappa[originale] = ascii_ridotta
+        if (numeratore, denominatore) != (semplificata.n, semplificata.d):
+            righe.append(
+                f"Riduzione esplicita di {originale} (mcd {math.gcd(numeratore, denominatore)}): "
+                + _mml(originale)
+                + " = "
+                + _mml(ascii_ridotta)
+            )
+        else:
+            righe.append(f"Frazione {originale} già irriducibile: " + _mml(originale))
+    espr_ridotta = re.sub(r"(?<![\d/])(\d+)/(\d+)",
+                          lambda m: mappa.get(m.group(0), m.group(0)), espr)
+    righe.append("Frazioni sostituite con le forme esplicite ridotte: " + _mml(espr_ridotta))
+
+    polinomio = _polinomio_di(espr_ridotta)
+    finale_ascii = _polinomio_ascii(polinomio)
+    coeff = [Fraction(str(c)) for c in polinomio.p]
+    coeff_x, coeff_cost = coeff[1], coeff[0]
+
+    if variante_scelta == "distribuzione":
+        origine = coppie[0]
+        a = mappa.get(f"{origine[0]}/{origine[1]}", _frazione_ascii(frac(*origine)))
+        termine_costante = _termino(coeff_cost - Fraction(str(frac(*coppie[3]))), "", primo=False) \
+            if len(coppie) > 3 else ""
+        distribuito = (
+            f"{a}*x+" + _termino(Fraction(a) * Fraction(coeff[0]), "", primo=True)
+            + _termino(-Fraction(str(frac(*coppie[1]))), "x", primo=False)
+            + termine_costante
+        )
+        distribuito = _ripulisci_testo(distribuito)
+        righe.append(
+            "Distribuzione del fattore esterno: "
+            + _mml_eq(espr_ridotta, "=", distribuito)
+        )
+        righe.append("Prodotti fra coefficienti frazionari: " + _mml(_polinomio_ascii(_polinomio_di(distribuito))))
+
+    if variante_scelta == "opposti":
+        termini_x = re.findall(r"([+-]?\d+/\d+)\*x", espr_ridotta)
+        if len(termini_x) >= 3:
+            a, b, c = termini_x[:3]
+            righe.append(
+                "Termini opposti: "
+                + _mml_eq(f"{a}*x+{b}*x{c}*x", "=", f"{a}*x+0")
+            )
+        righe.append("I termini opposti si annullano; resta un solo termine in x.")
+
+    righe.append(
+        "Raccolta dei termini simili in x: "
+        + _mml(espr_ridotta)
+        + " → "
+        + _mml(f"({_termino(coeff_x, '', primo=True)})*x+{_termino(coeff_cost, '', primo=False)}")
+    )
+    righe.append(
+        "Coefficienti frazionari ridotti: x → "
+        + _mml(_frazione_ascii(coeff_x))
+        + ", termine noto → "
+        + _mml(_frazione_ascii(coeff_cost))
+    )
+    righe.append("Segni già assorbiti nei coefficienti: " + _mml(finale_ascii))
+    righe.append("Termini simili riuniti: " + _mml(finale_ascii))
+
+    soluzione = (
+        "<p>Semplificazione passo passo (le frazioni non si riducono automaticamente):</p>"
+        + _righe_passaggi(righe)
+        + "<p>Espressione finale: " + _mml(finale_ascii) + "</p>"
+        + "<p>Risultato marcato: " + _risultato_ascii(finale_ascii) + "</p>"
+    )
+    return [testo_con_caso("mat_B", {"espressione": espr}, "<p>Semplifica i termini simili:</p><p>" + _mml(espr) + "</p>"), soluzione]
+
+
+# ---------------------------------------------------------------------------
+# mat_C — equazioni di primo grado
+# ---------------------------------------------------------------------------
+
+
+def _genera_C() -> tuple[str, str]:
+    variante = random.choice(("determinata", "determinata", "determinata", "identita", "impossibile"))
+    A = Fraction(random.randint(1, 4), random.choice((2, 3, 4)))
+    Q = Fraction(random.randint(1, 4), random.choice((2, 3, 4)))
+    while A == Q:
+        Q = Fraction(random.randint(1, 4), random.choice((2, 3, 4)))
+    P = Fraction(random.randint(1, 4), random.choice((2, 3, 4)))
+    R = Fraction(random.randint(1, 4), random.choice((2, 3, 4)))
+    S = Fraction(random.randint(1, 4), random.choice((2, 3, 4)))
+    V = Fraction(random.randint(1, 4), random.choice((2, 3, 4)))
+    sinistra = f"({A})*({_x_più(P)})-({Q})*({_x_meno(R)})"
+
+    if variante == "determinata":
+        B = Fraction(random.randint(1, 4), random.choice((2, 3, 4)))
+        if A - Q - B == 0:
+            B += Fraction(1, 2)
+        destra = f"({B})*({_x_più(S)})" + _termino(V, "", primo=False)
+    else:
+        B = A - Q
+        costante_uguale = A * P + Q * R
+        D = costante_uguale - B * S
+        if variante == "impossibile":
+            D += Fraction(random.choice((-3, -2, -1, 1, 2, 3)), random.choice((2, 3, 4)))
+        destra = f"({B})*({_x_più(S)})" + _termino(D, "", primo=False)
+    return f"{sinistra}={destra}", variante
+
+
+def _verifica_equazione(equazione_testo: str, valore: Fraction) -> tuple[Fraction, Fraction]:
+    eq = equazioni.da_testo(equazione_testo)
+    return (
+        _valore_membro(eq, "sinistra", valore),
+        _valore_membro(eq, "destra", valore),
+    )
+
+
+def mat_C() -> list[str]:
+    """Equazioni di primo grado: otto passaggi ordinati, anche identità e impossibili."""
+    equazione_testo = ""
+    variante = "determinata"
+    for _ in range(160):
+        candidata, tipo = nuovo_valore(_genera_C, _USATI_C)
+        equazione_testo, variante = candidata, tipo
+        break
+    else:
+        equazione_testo, variante = "(3/4)*(x+1/2)-(1/2)*(x-1/3)=(1/4)*(x+2/3)+1/2", "determinata"
+    _USATI_C.add((equazione_testo, variante))
+
+    eq = equazioni.da_testo(equazione_testo)
+    sx_testo, dx_testo = str(eq.sinistra), str(eq.destra)
+    sinistra = _polinomio_di(sx_testo)
+    destra = _polinomio_di(dx_testo)
+    cs = [Fraction(str(c)) for c in sinistra.p]
+    cd = [Fraction(str(c)) for c in destra.p]
+    while len(cs) < 2:
+        cs.append(Fraction(0))
+    while len(cd) < 2:
+        cd.append(Fraction(0))
+    # I prodotti originari sono già stati sviluppati dal polinomio del motore.
+    coeff_sx = cs[1]
+    noto_sx = cs[0]
+    coeff_dx = cd[1]
+    noto_dx = cd[0]
+
+    # Passaggio 1: parentesi (prodotti ancora da calcolare).
+    eq_parentesi = _mml_eq(equazione_testo.split("=", 1)[0], "=", equazione_testo.split("=", 1)[1])
+    righe = [f"1. Parentesi: si aprono i prodotti con le parentesi. {eq_parentesi}"]
+
+    # Passaggio 2: prodotti calcolati.
+    righe.append(
+        "2. Prodotti eseguiti: "
+        + _mml_eq(
+            _somma_termini([(coeff_sx, "x"), (noto_sx, "")]),
+            "=",
+            _somma_termini([(coeff_dx, "x"), (noto_dx, "")]),
+        )
+    )
+
+    # Passaggio 3: frazioni, moltiplicazione per il mcm dei denominatori.
+    multiplo = _mcm_denominatori(coeff_sx, noto_sx, coeff_dx, noto_dx)
+    lhs3 = _somma_termini([(coeff_sx * multiplo, "x"), (noto_sx * multiplo, "")])
+    rhs3 = _somma_termini([(coeff_dx * multiplo, "x"), (noto_dx * multiplo, "")])
+    righe.append(
+        f"3. Frazioni: si moltiplica ogni membro per il mcm {multiplo}. "
+        + _mml_eq(lhs3, "=", rhs3)
+    )
+
+    # Passaggio 4: termini simili su ciascun membro.
+    righe.append(
+        "4. Termini simili su ciascun membro: "
+        + _mml_eq(
+            _somma_termini([(coeff_sx * multiplo, "x"), (noto_sx * multiplo, "")]),
+            "=",
+            _somma_termini([(coeff_dx * multiplo, "x"), (noto_dx * multiplo, "")]),
+        )
+    )
+
+    # Passaggio 5: trasporto dei termini in x a sinistra e dei noti a destra.
+    righe.append(
+        "5. Trasporto con cambio di segno: "
+        + _mml_eq(
+            _somma_termini([(coeff_sx * multiplo, "x"), (-coeff_dx * multiplo, "x")]),
+            "=",
+            _somma_termini([(-noto_sx * multiplo, ""), (noto_dx * multiplo, "")]),
+        )
+    )
+
+    coefficiente = (coeff_sx - coeff_dx) * multiplo
+    termine_noto = (noto_dx - noto_sx) * multiplo
+
+    # Passaggio 6: isolamento del termine in x.
+    righe.append(
+        "6. Isolamento del termine in x: "
+        + _mml_eq(_termino(coefficiente, "x", primo=True) or "0", "=", _frazione_ascii(termine_noto))
+    )
+
+    # Passaggio 7: divisione per il coefficiente (se possibile).
+    if coefficiente != 0:
+        soluzione_frazione = Fraction(termine_noto) / Fraction(coefficiente)
+        righe.append(
+            f"7. Divisione di entrambi i membri per {_frazione_ascii(coefficiente)}: "
+            + _mml_eq("x", "=", _frazione_ascii(soluzione_frazione))
+        )
+        sx_val, dx_val = _verifica_equazione(equazione_testo, soluzione_frazione)
+        righe.append(
+            "8. Verifica nell'equazione iniziale: "
+            + _mml_eq(_frazione_ascii(sx_val), "=", _frazione_ascii(dx_val))
+            + " — soluzione ammessa."
+        )
+        marcato = "x=" + _frazione_ascii(soluzione_frazione)
+    else:
+        if termine_noto == 0:
+            righe.append(
+                "7. Il coefficiente di x è nullo e anche il termine noto è nullo: "
+                + _mml_eq("0*x", "=", "0")
+                + "; non si divide perché l'uguaglianza vale per ogni x."
+            )
+            eq_verifica = equazioni.da_testo(equazione_testo)
+            campione = Fraction(1, 2)
+            sx_val = _valore_membro(eq_verifica, "sinistra", campione)
+            dx_val = _valore_membro(eq_verifica, "destra", campione)
+            righe.append(
+                "8. Verifica con x=1/2: "
+                + _mml_eq(_frazione_ascii(sx_val), "=", _frazione_ascii(dx_val))
+                + " — identità."
+            )
+            marcato = "identita"
+        else:
+            righe.append(
+                "7. Il coefficiente di x è nullo mentre il termine noto è non nullo: "
+                + _mml_eq("0*x", "=", _frazione_ascii(termine_noto))
+                + "; la divisione non è possibile."
+            )
+            righe.append(
+                "8. Verifica: dopo aver portato tutto a sinistra resta il valore non nullo "
+                + _mml(_frazione_ascii(-termine_noto))
+                + " per ogni x — equazione impossibile."
+            )
+            marcato = "impossibile"
+
+    soluzione = (
+        "<p>Risoluzione con tutti gli otto passaggi richiesti:</p>"
+        + _righe_passaggi(righe)
+        + "<p>Risultato marcato: " + _risultato_ascii(marcato) + "</p>"
+    )
+    return [testo_con_caso("mat_C", {"equazione": equazione_testo}, "<p>Risolvi l'equazione:</p><p>" + _mml_equazione(equazione_testo) + "</p>"), soluzione]
+
+
+# ---------------------------------------------------------------------------
+# mat_D — equazioni razionali di primo grado
+# ---------------------------------------------------------------------------
+
+
+def _genera_D() -> tuple[str, bool]:
+    a = random.randint(-4, 4)
+    b = random.randint(-5, 5)
+    while b == a:
+        b = random.randint(-5, 5)
+    s = random.randint(-4, 4)
+    u = random.randint(-4, 4)
+    denominatore = s - b - u + a
+    if denominatore == 0:
+        return "", False
+    soluzione = Fraction(s * b - u * a, denominatore)
+    if soluzione in (Fraction(a), Fraction(b)):
+        return "", False
+    eliminazione = random.choice((False, True))
+    sinistra = f"({_x_più(s)})/({_x_meno(a)})"
+    destra = f"({_x_più(u)})/({_x_meno(b)})"
+    return f"{sinistra}={destra}", eliminazione
+
+
+def mat_D() -> list[str]:
+    """Equazioni fratte con condizioni, con o senza eliminazione esplicita."""
+    equazione_testo = ""
+    eliminazione = False
+    for _ in range(220):
+        candidata, elim = nuovo_valore(_genera_D, _USATI_D)
+        if not candidata:
+            continue
+        esito = risolvi_equazione_fratta(candidata, eliminare_denominatori=elim)
+        if esito.stato != "determinata" or not esito.soluzioni:
+            continue
+        equazione_testo, eliminazione = candidata, elim
+        break
+    else:
+        equazione_testo, eliminazione = "(x+3)/(x-2)=(x+5)/(x-4)", True
+    _USATI_D.add((equazione_testo, eliminazione))
+
+    eq = equazioni.da_testo(equazione_testo)
+    sinistra_txt = str(eq.sinistra)
+    destra_txt = str(eq.destra)
+    num_sx, den_sx = sinistra_txt.split("/", 1)
+    num_dx, den_dx = destra_txt.split("/", 1)
+    fra1 = FrazioneAlgebrica.da_testo(num_sx.strip("()"), den_sx.strip("()"))
+    fra2 = FrazioneAlgebrica.da_testo(num_dx.strip("()"), den_dx.strip("()"))
+    condizioni = tuple(dict.fromkeys(fra1.condizioni + fra2.condizioni))
+    esito = risolvi_equazione_fratta(equazione_testo, eliminare_denominatori=eliminazione)
+    soluzione_frazione = esito.soluzioni[0]
+
+    # Ricostruiamo il numeratore della differenza con i polinomi del motore.
+    ns = num_sx.strip("()")
+    nd = den_sx.strip("()")
+    ms = num_dx.strip("()")
+    md = den_dx.strip("()")
+    numeratore = _polinomio_di(f"({ns})*({md})-({ms})*({nd})")
+    denominatore = _polinomio_di(f"({nd})*({md})")
+
+    righe = [
+        "1. Condizioni di esistenza originarie, conservate fino alla verifica finale: "
+        + ", ".join(condizioni)
+    ]
+    righe.append("2. Equazione iniziale: " + _mml_eq(sinistra_txt, "=", destra_txt))
+
+    if eliminazione:
+        mcm = elimina_denominatori([fra1, fra2])
+        righe.append(
+            "3. Eliminazione esplicita richiesta: mcm dei denominatori = "
+            + (_mml_nodo(mcm.a_nodo()) if mcm is not None else _mml(denominatore))
+        )
+        _, passaggio = eq.elimina_denominatori()
+        righe.append(
+            "4. Moltiplicazione di entrambi i membri per il mcm: "
+            + _mml_nodo(passaggio.dopo_sx)
+            + " = "
+            + _mml_nodo(passaggio.dopo_dx)
+            + "; condizioni originarie invariate."
+        )
+        righe.append(
+            "5. Equazione senza denominatori (polinomio uguale a zero): "
+            + _mml_eq(_polinomio_ascii(numeratore), "=", "0")
+        )
+    else:
+        righe.append(
+            "3. Nessuna eliminazione automatica: si mantiene la forma frazionaria e "
+            + _mml_eq(f"({ns})/({nd})-({ms})/({md})", "=", "0")
+        )
+        righe.append(
+            "4. Numeratore della differenza, con denominatore non nullo: "
+            + _mml(f"({_polinomio_ascii(numeratore)})/({_polinomio_ascii(denominatore)})")
+        )
+        righe.append(
+            "5. Una frazione è zero se il numeratore è zero e il denominatore non è zero: "
+            + _mml_eq(_polinomio_ascii(numeratore), "=", "0")
+        )
+
+    righe.append(
+        "6. Riduzione a primo grado: "
+        + _mml_eq(_polinomio_ascii(numeratore), "=", "0")
+        + " → "
+        + _mml_eq("x", "=", _frazione_ascii(soluzione_frazione))
+    )
+    sx_val = _valore_membro(eq, "sinistra", soluzione_frazione)
+    dx_val = _valore_membro(eq, "destra", soluzione_frazione)
+    righe.append(
+        "7. Verifica sempre sull'equazione originaria: "
+        + _mml_eq(_frazione_ascii(sx_val), "=", _frazione_ascii(dx_val))
+        + f"; esito del risolutore: {esito.stato}."
+    )
+    poli = set(fra1.zeri_denominatore()) | set(fra2.zeri_denominatore())
+    ammessa = soluzione_frazione not in poli and sx_val == dx_val
+    righe.append(
+        "8. Condizioni originarie ancora valide: x="
+        + _frazione_ascii(soluzione_frazione)
+        + (" non è un polo, soluzione ammessa." if ammessa else " è esclusa, soluzione non ammessa.")
+    )
+
+    marcato = ("x=" + _frazione_ascii(soluzione_frazione)) if ammessa else "impossibile"
+    soluzione = (
+        "<p>Risoluzione razionale con condizioni di esistenza:</p>"
+        + _righe_passaggi(righe)
+        + "<p>Risultato marcato: " + _risultato_ascii(marcato) + "</p>"
+    )
+    dati = {"equazione": equazione_testo, "eliminazione": eliminazione}
+    corpo = (
+        "<p>Risolvi l'equazione razionale</p><p>"
+        + _mml_eq(sinistra_txt, "=", destra_txt)
+        + "</p><p>Condizioni da determinare prima di qualunque manipolazione.</p>"
+    )
+    return [testo_con_caso("mat_D", dati, corpo), soluzione]
+
+
+# ---------------------------------------------------------------------------
+# mat_E / mat_G — analisi quadratica condivisa
+# ---------------------------------------------------------------------------
+
+
+def _analisi_quadratica(equazione_testo: str) -> dict[str, Any]:
+    """Riutilizza polix e il motore: nessun risolutore nuovo."""
+    sinistra_testo, destra_testo = equazione_testo.split("=", 1)
+    sinistra = _polinomio_di(sinistra_testo)
+    destra = _polinomio_di(destra_testo)
+    differenza = sinistra - destra
+    coefficienti = [Fraction(str(c)) for c in differenza.p]
+    while len(coefficienti) < 3:
+        coefficienti.append(Fraction(0))
+    a, b, c = coefficienti[2], coefficienti[1], coefficienti[0]
+    delta = b * b - 4 * a * c
+    radici = differenza.radici_reali() if not differenza.is_zero else []
+    righe: list[str] = []
+
+    righe.append(
+        "1. Sviluppo di prodotti e parentesi: "
+        + _mml_eq(_polinomio_ascii(sinistra), "=", _polinomio_ascii(destra))
+    )
+    righe.append(
+        "2. Forma normale: "
+        + _mml_eq(_polinomio_ascii(differenza), "=", "0")
+    )
+    righe.append(
+        "3. Coefficienti: "
+        + _mml_eq("a", "=", _frazione_ascii(a))
+        + " "
+        + _mml_eq("b", "=", _frazione_ascii(b))
+        + " "
+        + _mml_eq("c", "=", _frazione_ascii(c))
+    )
+    righe.append("4. Discriminante: " + _mml_eq("Delta", "=", "b^2-4*a*c"))
+    righe.append(
+        "5. Sostituzione dei coefficienti: "
+        + _mml_eq("Delta", "=", f"({_par(b)})^2-4*({_par(a)})*({_par(c)})")
+    )
+    righe.append(
+        "6. Calcolo del discriminante: "
+        + _mml_eq("Delta", "=", _frazione_ascii(delta))
+    )
+
+    if a == 0:
+        righe.append(
+            "7. Formula di secondo grado: con a=0 non si applica; "
+            + _mml_eq("x", "=", "-c/b")
+            + " (equazione di primo grado)."
+        )
+        righe.append(
+            "8. Sostituzione nella formula lineare: "
+            + _mml_eq("x", "=", f"-({_par(c)})/({_par(b)})")
+        )
+    else:
+        righe.append(
+            "7. Formula quadratica: "
+            + _mml_eq("x_1", "=", "(-b-sqrt(Delta))/(2*a)")
+            + " "
+            + _mml_eq("x_2", "=", "(-b+sqrt(Delta))/(2*a)")
+        )
+        righe.append(
+            "8. Sostituzione nella formula: "
+            + _mml_eq("x_1", "=", f"(-({_par(b)})-sqrt({_par(delta)}))/(2*({_par(a)}))")
+            + " "
+            + _mml_eq("x_2", "=", f"(-({_par(b)})+sqrt({_par(delta)}))/(2*({_par(a)}))")
+        )
+
+    radici_ascii = _radici_ascii(radici)
+    if radici_ascii:
+        righe.append(
+            "9. Radici: "
+            + " ".join(_mml_eq(f"x_{indice}", "=", radice) for indice, radice in enumerate(radici_ascii, 1))
+        )
+    else:
+        righe.append("9. Radici: nessuna radice reale perché il discriminante è negativo.")
+
+    if delta > 0:
+        f = frac(delta)
+        if f.radic():
+            righe.append(
+                "10. Radicali esatti: "
+                + _mml_eq(f"sqrt({_frazione_ascii(delta)})", "=",
+                          _frazione_ascii(Fraction(str(f.rad_sem()[0]))))
+            )
+        else:
+            esterno, interno = f.rad_sem()
+            righe.append(
+                "10. Radicali esatti: "
+                + _mml_eq(f"sqrt({_frazione_ascii(delta)})", "=",
+                          f"{_frazione_ascii(esterno)}*sqrt({_frazione_ascii(interno)})")
+            )
+    else:
+        righe.append("10. Radicali esatti: non compaiono radicali reali da semplificare.")
+
+    righe.append(
+        "11. Soluzioni: "
+        + (";".join(radici_ascii) if radici_ascii else "nessuna soluzione reale")
+    )
+    return {
+        "sinistra": sinistra,
+        "destra": destra,
+        "differenza": differenza,
+        "a": a,
+        "b": b,
+        "c": c,
+        "delta": delta,
+        "radici": radici_ascii,
+        "righe": righe,
+    }
+
+
+def _genera_E() -> tuple[str, str]:
+    variante = random.choice((
+        "razionale", "razionale", "irrazionale", "pura", "spuria",
+        "delta_nullo", "delta_negativo", "x2_due_membri", "primo_grado",
+    ))
+    if variante in ("razionale", "x2_due_membri"):
+        r1 = Fraction(random.randint(-4, 4), random.choice((1, 2)))
+        r2 = Fraction(random.randint(-4, 4), random.choice((1, 2)))
+        while r2 == r1:
+            r2 = Fraction(random.randint(-4, 4), random.choice((1, 2)))
+        fattore1 = polix([-r1, 1])
+        fattore2 = polix([-r2, 1])
+        bersaglio = random.choice((1, 2, 3)) * fattore1 * fattore2
+        if variante == "razionale":
+            equazione = _polinomio_ascii(bersaglio) + "=0"
+        else:
+            spostamento = polix([random.randint(-3, 3), random.randint(-3, 3),
+                                 random.choice((-2, -1, 1, 2))])
+            sinistra = bersaglio + spostamento
+            equazione = _polinomio_ascii(sinistra) + "=" + _polinomio_ascii(spostamento)
+    elif variante == "irrazionale":
+        b = random.randint(1, 6)
+        c = random.randint(1, 6)
+        delta = b * b - 4 * c
+        if delta <= 0 or math.isqrt(delta) ** 2 == delta:
+            return _genera_E()
+        equazione = _polinomio_ascii(polix([c, b, 1])) + "=0"
+    elif variante == "pura":
+        a = random.randint(1, 3)
+        c = -random.randint(2, 12)
+        equazione = _polinomio_ascii(polix([c, 0, a])) + "=0"
+    elif variante == "spuria":
+        a = random.randint(1, 4)
+        b = random.choice([n for n in range(-6, 7) if n != 0])
+        equazione = _polinomio_ascii(polix([0, b, a])) + "=0"
+    elif variante == "delta_nullo":
+        a = random.randint(1, 3)
+        radice = Fraction(random.randint(-4, 4), random.choice((1, 2)))
+        fattore = polix([-radice, 1])
+        equazione = _polinomio_ascii(a * fattore * fattore) + "=0"
+    elif variante == "delta_negativo":
+        a = random.randint(1, 3)
+        b = random.randint(-3, 3)
+        c = random.randint(1, 6)
+        while b * b - 4 * a * c >= 0:
+            c += 1
+        equazione = _polinomio_ascii(polix([c, b, a])) + "=0"
+    else:
+        b = random.choice([n for n in range(-6, 7) if n != 0])
+        c = random.randint(-6, 6)
+        equazione = _polinomio_ascii(polix([c, b, 0])) + "=0"
+    return equazione, variante
+
+
+def mat_E() -> list[str]:
+    """Equazioni di secondo grado: sempre gli undici passaggi richiesti."""
+    equazione_testo = ""
+    variante = ""
+    for _ in range(200):
+        candidata, tipo = nuovo_valore(_genera_E, _USATI_E)
+        if "=0" not in candidata:
+            continue
+        try:
+            analisi = _analisi_quadratica(candidata)
+        except Exception:
+            continue
+        equazione_testo, variante = candidata, tipo
+        break
+    else:
+        equazione_testo, variante, analisi = "x^2-5*x+6=0", "razionale", _analisi_quadratica("x^2-5*x+6=0")
+    _USATI_E.add((equazione_testo, variante))
+
+    marcato = ";".join(analisi["radici"]) if analisi["radici"] else "nessuna soluzione reale"
+    soluzione = (
+        f"<p>Analisi completa dell'equazione di secondo grado (variante {variante}):</p>"
+        + _righe_passaggi(analisi["righe"])
+        + "<p>Risultato marcato: " + _risultato_ascii(marcato) + "</p>"
+    )
+    corpo = (
+        "<p>Risolvi l'equazione di secondo grado:</p><p>"
+        + _mml_equazione(equazione_testo)
+        + "</p>"
+    )
+    return [testo_con_caso("mat_E", {"equazione": equazione_testo, "variante": variante}, corpo), soluzione]
+
+
+# ---------------------------------------------------------------------------
+# mat_F — disequazioni di primo grado
+# ---------------------------------------------------------------------------
+
+
+def _genera_F() -> tuple[str, str]:
+    operatore = random.choice(("<", ">", "<=", ">="))
+    tipo = random.choice(("normale", "inversione", "tutti", "impossibile"))
+    A = Fraction(random.randint(1, 6), random.choice((2, 3, 4, 5)))
+    B = Fraction(random.randint(1, 6), random.choice((2, 3, 4, 5)))
+    C = Fraction(random.randint(0, 6), random.choice((2, 3, 4, 5)))
+    D = Fraction(random.randint(0, 6), random.choice((2, 3, 4, 5)))
+    if tipo == "normale":
+        C = A - Fraction(random.randint(1, 5), random.choice((2, 3, 4)))
+    elif tipo == "inversione":
+        C = A + Fraction(random.randint(1, 5), random.choice((2, 3, 4)))
+    else:
+        C = A
+        if tipo == "tutti":
+            D = B + (-Fraction(1, 2) if operatore in (">", ">=") else Fraction(1, 2))
+        else:
+            D = B + (Fraction(1, 2) if operatore in (">", ">=") else -Fraction(1, 2))
+    sinistra = _somma_termini([(A, "x"), (B, "")])
+    destra = _somma_termini([(C, "x"), (D, "")])
+    return f"{sinistra}{operatore}{destra}", operatore
+
+
+def mat_F() -> list[str]:
+    """Disequazioni di primo grado, con inversione e retta numerica SVG."""
+    disequazione = ""
+    operatore = ""
+    for _ in range(200):
+        candidata, op = nuovo_valore(_genera_F, _USATI_F)
+        disequazione, operatore = candidata, op
+        break
+    else:
+        disequazione, operatore = "3/2*x+1/2>5/2*x-1/3", ">"
+    _USATI_F.add((disequazione, operatore))
+
+    sinistra_testo, destra_testo = disequazione.split(operatore)
+    sinistra = _polinomio_di(sinistra_testo)
+    destra = _polinomio_di(destra_testo)
+    differenza = sinistra - destra
+    coeff = [Fraction(str(c)) for c in differenza.p]
+    q = coeff[0]
+    k = coeff[1] if len(coeff) > 1 else Fraction(0)
+
+    eq = equazioni.da_testo(f"{sinistra_testo}{_OP_MML[operatore]}{destra_testo}")
+    righe = [
+        "1. Disequazione iniziale: " + _mml_eq(sinistra_testo, operatore, destra_testo),
+        "2. Portiamo tutto a sinistra: " + _mml_eq(_polinomio_ascii(differenza), operatore, "0"),
+    ]
+    righe.append(
+        "3. Trasformazioni del motore: "
+        + _ripulisci_testo("; ".join(p.descrizione for p in eq.passaggi()))
+    )
+    if k == 0:
+        sempre_vera = (q > 0) if operatore in (">", ">=") else (q < 0)
+        if sempre_vera:
+            righe.append(
+                "4. L'incognita si annulla e la disuguaglianza numerica è sempre vera."
+            )
+            righe.append("5. Insieme soluzione: tutti i reali.")
+            marcato = "tutti i reali"
+        else:
+            righe.append(
+                "4. L'incognita si annulla e la disuguaglianza numerica è sempre falsa."
+            )
+            righe.append("5. Insieme soluzione vuoto.")
+            marcato = "impossibile"
+        righe.append(
+            "6. Non c'è alcuna soglia in x: l'insieme soluzione non dipende da x."
+        )
+        _intervalli: list[IntervalloGrafico] = [
+            IntervalloGrafico(None, None, True, True, "soluzione" if sempre_vera else "esclusione")
+        ]
+        punti: list[PuntoRetta] = []
+    else:
+        op_isolato = operatore
+        op_finale = _OP_INVERSO[operatore] if k < 0 else operatore
+        soglia = -q / k
+        righe.append(
+            "4. Isolamento del termine in x: "
+            + _mml_eq(_termino(k, "x", primo=True), op_isolato, _frazione_ascii(-q))
+        )
+        righe.append(
+            "5. Divisione per "
+            + _frazione_ascii(abs(k))
+            + (" con inversione del verso, perché il coefficiente è negativo."
+               if k < 0 else ", senza inversione del verso.")
+        )
+        righe.append(
+            "6. Soluzione: "
+            + _mml_eq("x", op_finale, _frazione_ascii(soglia))
+        )
+        chiuso = op_finale in ("<=", ">=")
+        if op_finale in ("<", "<="):
+            _intervalli = [IntervalloGrafico(None, soglia, True, not chiuso, "soluzione")]
+        else:
+            _intervalli = [IntervalloGrafico(soglia, None, not chiuso, True, "soluzione")]
+        punti = [PuntoRetta(soglia, "soluzione", f"x={_frazione_ascii(soglia)}")]
+        marcato = f"x{op_finale}{_frazione_ascii(soglia)}"
+
+    grafico = retta_numerica(punti, _intervalli, titolo="insieme soluzione")
+    righe.append("7. Rappresentazione sulla retta numerica (SVG inline): " + grafico.a_svg())
+    soluzione = (
+        "<p>Risoluzione della disequazione di primo grado:</p>"
+        + _righe_passaggi(righe)
+        + "<p>Risultato marcato: " + _risultato_ascii(marcato) + "</p>"
+    )
+    corpo = (
+        "<p>Risolvi la disequazione:</p><p>"
+        + _mml_eq(sinistra_testo, operatore, destra_testo)
+        + "</p>"
+    )
+    return [testo_con_caso("mat_F", {"disequazione": disequazione, "operatore": operatore}, corpo), soluzione]
+
+
+# ---------------------------------------------------------------------------
+# mat_G — disequazioni di secondo grado
+# ---------------------------------------------------------------------------
+
+
+def _genera_G() -> tuple[str, str]:
+    operatore = random.choice(("<", ">", "<=", ">="))
+    tipo = random.choice(("due_radici", "radice_doppia", "senza_radici"))
+    if tipo == "due_radici":
+        r1 = Fraction(random.randint(-4, 4), random.choice((1, 2)))
+        r2 = Fraction(random.randint(-4, 4), random.choice((1, 2)))
+        while r2 == r1:
+            r2 = Fraction(random.randint(-4, 4), random.choice((1, 2)))
+        polinomio = random.choice((1, 2, 3)) * polix([-r1, 1]) * polix([-r2, 1])
+    elif tipo == "radice_doppia":
+        radice = Fraction(random.randint(-4, 4), random.choice((1, 2)))
+        fattore = polix([-radice, 1])
+        polinomio = random.choice((1, 2)) * fattore * fattore
+    else:
+        polinomio = random.choice((1, 2)) * polix([1, 0, 1])
+    return _polinomio_ascii(polinomio) + operatore + "0", operatore
+
+
+def mat_G() -> list[str]:
+    """Disequazioni quadratiche: prima l'equazione con 11 passaggi, poi i segni."""
+    disequazione = ""
+    operatore = ""
+    for _ in range(200):
+        candidata, op = nuovo_valore(_genera_G, _USATI_G)
+        disequazione, operatore = candidata, op
+        break
+    else:
+        disequazione, operatore = "x^2-5*x+6<=0", "<="
+    _USATI_G.add((disequazione, operatore))
+
+    polinomio_testo, _ = disequazione.split(operatore)
+    equazione_associata = polinomio_testo + "=0"
+    analisi = _analisi_quadratica(equazione_associata)
+    studio = studia_segno(polinomio_testo, _OP_MML[operatore])
+    tabella = tabella_segno(studio)
+    retta = da_studio_segno(studio)
+
+    righe = [
+        f"<strong>Prima fase — equazione associata {_mml_eq(polinomio_testo, '=', '0')} con tutti gli 11 passaggi:</strong>"
+    ]
+    righe.extend(analisi["righe"])
+    righe.append("<strong>Seconda fase — studio del segno senza scorciatoie grafiche:</strong>")
+    righe.append("12. Tabella dei segni (fattori, numeratore, denominatore, segno finale): " + tabella.a_svg())
+    righe.append(
+        "13. Zeri del polinomio: "
+        + (", ".join(_frazione_ascii(z) for z in studio.zeri_numeratore) or "nessuno")
+        + "; estremi critici: "
+        + (", ".join(_frazione_ascii(p) for p in studio.punti) or "nessuno")
+    )
+    righe.append(
+        "14. Analisi degli intervalli: "
+        + "; ".join(
+            f"{_intervallo_ascii(i)}: segno {' positivo' if i.segno_frazione > 0 else ' negativo' if i.segno_frazione < 0 else ' nullo'}"
+            for i in studio.intervalli
+        )
+    )
+    righe.append(
+        "15. Estremi inclusi o esclusi: "
+        + "; ".join(
+            f"{_frazione_ascii(i.fine)} {'chiuso' if not i.aperto_fine else 'aperto'}"
+            for i in studio.intervalli if i.fine is not None
+        )
+        + "; "
+        + "; ".join(
+            f"{_frazione_ascii(i.inizio)} {'chiuso' if not i.aperto_inizio else 'aperto'}"
+            for i in studio.intervalli if i.inizio is not None
+        )
+    )
+    righe.append(
+        "16. Soluzione letta dagli intervalli con segno resolutivo: "
+        + _intervalli_ascii(studio.soluzione)
+    )
+    righe.append("17. Grafico dell'insieme soluzione (SVG inline): " + retta.a_svg())
+
+    marcato = _intervalli_ascii(studio.soluzione)
+    soluzione = (
+        "<p>Risoluzione completa della disequazione di secondo grado:</p>"
+        + _righe_passaggi(righe)
+        + "<p>Risultato marcato: " + _risultato_ascii(marcato) + "</p>"
+    )
+    corpo = (
+        "<p>Risolvi la disequazione partendo dall'equazione associata:</p><p>"
+        + _mml_eq(polinomio_testo, operatore, "0")
+        + "</p>"
+    )
+    return [testo_con_caso("mat_G", {"disequazione": disequazione, "operatore": operatore}, corpo), soluzione]
+
+
+# ---------------------------------------------------------------------------
+# mat_H — disequazioni razionali
+# ---------------------------------------------------------------------------
+
+
+def _fattore_lineare(radice: Fraction) -> str:
+    f = Fraction(radice)
+    return _termino(f.denominator, "x", primo=True) + _termino(-f.numerator, "", primo=False)
+
+
+def _genera_H() -> tuple[str, str]:
+    operatore = random.choice(("<", ">", "<=", ">="))
+    numeri = [Fraction(v, random.choice((1, 2, 3)))
+              for v in range(-5, 6) if v != 0]
+    random.shuffle(numeri)
+    radici: list[Fraction] = []
+    poli: list[Fraction] = []
+    for valore in numeri:
+        if len(radici) == 2 and len(poli) == 2:
+            break
+        if len(radici) < 2 and (valore not in radici) and (valore not in poli):
+            radici.append(valore)
+        elif len(poli) < 2 and (valore not in radici) and (valore not in poli):
+            poli.append(valore)
+    numero_radici = random.choice((1, 2))
+    numero_poli = random.choice((1, 2))
+    radici = radici[:numero_radici]
+    poli = poli[:numero_poli]
+    num_fattori = "(".join([]) or "*".join(f"({_fattore_lineare(r)})" for r in radici)
+    den_fattori = "*".join(f"({_fattore_lineare(p)})" for p in poli)
+    return f"({num_fattori})/({den_fattori}){operatore}0", operatore
+
+
+def mat_H() -> list[str]:
+    """Disequazioni razionali: condizioni, segno, intervalli e grafico SVG."""
+    disequazione = ""
+    operatore = ""
+    for _ in range(200):
+        candidata, op = nuovo_valore(_genera_H, _USATI_H)
+        studio_prova = studia_segno(candidata.split(op)[0], _OP_MML[op])
+        if studio_prova.note or not studio_prova.intervalli:
+            continue
+        disequazione, operatore = candidata, op
+        break
+    else:
+        disequazione, operatore = "(2*x-1)*(x+3)/((3*x+2)*(x-2))>0", ">"
+    _USATI_H.add((disequazione, operatore))
+
+    frazione_testo, _ = disequazione.split(operatore)
+    studio = studia_segno(frazione_testo, _OP_MML[operatore])
+    numeratore_testo, denominatore_testo = _seppara_frazione(frazione_testo)
+    tabella = tabella_segno(studio)
+    retta = da_studio_segno(studio)
+
+    righe = [
+        "1. Condizioni di esistenza (poli esclusi, mai cancellati): "
+        + ", ".join(studio.condizioni)
+    ]
+    righe.append("2. Disequazione originaria: " + _mml_eq(frazione_testo, operatore, "0"))
+    righe.append(
+        "3. Scomposizione esplicita: numeratore = "
+        + _mml(numeratore_testo)
+        + "; denominatore = "
+        + _mml(denominatore_testo)
+    )
+    righe.append(
+        "4. Zeri del numeratore: "
+        + (", ".join(_frazione_ascii(z) for z in studio.zeri_numeratore) or "nessuno")
+        + "; poli (zeri del denominatore): "
+        + (", ".join(_frazione_ascii(p) for p in studio.zeri_denominatore) or "nessuno")
+    )
+    righe.append("5. Tabella dei segni (SVG inline): " + tabella.a_svg())
+    righe.append(
+        "6. Intervalli determinati da zeri e poli: "
+        + "; ".join(
+            f"{_intervallo_ascii(i)}: numeratore "
+            f"{'+' if i.segno_numeratore > 0 else '-' if i.segno_numeratore < 0 else '0'}, "
+            f"denominatore {'+' if i.segno_denominatore > 0 else '-' if i.segno_denominatore < 0 else '0'}, "
+            f"frazione {'+' if i.segno_frazione > 0 else '-' if i.segno_frazione < 0 else '0'}"
+            for i in studio.intervalli
+        )
+    )
+    righe.append(
+        "7. Estremi: gli zeri sono ammessi solo con segno non restrittivo; "
+        "i poli restano sempre esclusi dalle condizioni originarie."
+    )
+    righe.append(
+        "8. Soluzione: " + _intervalli_ascii(studio.soluzione)
+    )
+    righe.append("9. Grafico dell'insieme soluzione (SVG inline): " + retta.a_svg())
+
+    marcato = _intervalli_ascii(studio.soluzione)
+    soluzione = (
+        "<p>Risoluzione razionale con studio del segno:</p>"
+        + _righe_passaggi(righe)
+        + "<p>Risultato marcato: " + _risultato_ascii(marcato) + "</p>"
+    )
+    corpo = (
+        "<p>Risolvi la disequazione razionale:</p><p>"
+        + _mml_eq(frazione_testo, operatore, "0")
+        + "</p><p>Le condizioni di esistenza vanno scritte prima dello studio del segno.</p>"
+    )
+    return [testo_con_caso("mat_H", {"disequazione": disequazione, "operatore": operatore}, corpo), soluzione]
+
+
+__all__ = ["mat_A", "mat_B", "mat_C", "mat_D", "mat_E", "mat_F", "mat_G", "mat_H"]

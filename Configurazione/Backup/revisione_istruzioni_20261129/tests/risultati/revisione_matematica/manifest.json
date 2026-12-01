@@ -1,0 +1,23 @@
+{
+  "libreria": "collaudo_v8_matematica",
+  "disciplina": "solo matematica",
+  "html_prodotti_da": "Verifichissimo → Testa libreria",
+  "generazioni_per_tipologia": 20,
+  "tipologie": [
+    "mat_A",
+    "mat_B",
+    "mat_C",
+    "mat_D",
+    "mat_E",
+    "mat_F",
+    "mat_G",
+    "mat_H"
+  ],
+  "contiene_esercizi_di_fisica": false,
+  "file": [
+    "test_collaudo_v8_matematica.html",
+    "matematica_sessione_01_seed_20261128.html",
+    "matematica_sessione_02_seed_88117.html"
+  ],
+  "verifica_automatica": "../verifica_matematica.json"
+}

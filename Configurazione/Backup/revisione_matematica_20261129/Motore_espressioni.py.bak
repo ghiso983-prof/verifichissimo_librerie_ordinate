@@ -1,0 +1,657 @@
+﻿"""Classe generale ``espressioni`` del motore simbolico V7.
+
+Rappresenta espressioni matematiche arbitrarie con un AST ricorsivo e
+fornisce le quattro categorie di trasformazioni con granularità configurabile.
+L'istanza originale non viene mai modificata dalle trasformazioni.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+import math
+import random
+from typing import Any, Iterable
+
+from . import mathml as mml
+from .nodi import (
+    DefinizioneFunzione, Funzione, Gruppo, Numero, Operazione, Variabile, chiave,
+    coefficiente_e_lettera, contiene_variabile, iter_nodi, nodo_in, profondita,
+    sostituisci, sostituisci_variabile, termini_somma, testo, valore_esatto,
+)
+from .forma_normale import FormaNormale, monomio_x
+from .parser import parse
+from .trasformazioni import (
+    CATEGORIE, Granularita, Passaggio, esegui_un_passaggio, trova_semplificazioni,
+)
+
+
+# ---------------------------------------------------------------------------
+# Generatore ricorsivo di espressioni a livelli (istruzioni.txt, PARTE A)
+#
+# Le funzioni qui sotto sono ausiliarie private della classe ``espressioni``:
+# costruiscono nodi dell'AST già usato dal motore, senza introdurre un
+# generatore parallelo né riscrivere il calcolo esatto.
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class LivelloGenerato:
+    """Una singola fase della generazione, conservata in forma immutabile."""
+
+    indice: int
+    espressione: "espressioni"
+    descrizione: str
+    valore: Fraction
+
+
+@dataclass(frozen=True)
+class GenerazioneRicorsiva:
+    """Risultato completo e riproducibile di ``genera_livelli``."""
+
+    valore_iniziale: Fraction
+    parametri: dict[str, Any]
+    seed: int | None
+    livelli: tuple[LivelloGenerato, ...]
+
+    @property
+    def finale(self) -> "espressioni":
+        return self.livelli[-1].espressione
+
+    def sequenza(self) -> list[str]:
+        """Testo compatto di ogni livello, dall'obiettivo all'espressione finale."""
+        return [livello.espressione.testo_compatto() for livello in self.livelli]
+
+
+def _ast_somma(termini: list[int]) -> Any:
+    """Somma algebrica di interi, con sottrazioni per i termini negativi."""
+    corrente = Numero(Fraction(termini[0]))
+    for valore in termini[1:]:
+        f = Fraction(valore)
+        if f < 0:
+            corrente = Operazione("-", (corrente, Numero(-f)))
+        elif f > 0:
+            corrente = Operazione("+", (corrente, Numero(f)))
+    return corrente
+
+
+def _ast_prodotto(fattori: list[int]) -> Any:
+    """Prodotto di interi, con segno già incorporato nei nodi numero."""
+    corrente = Numero(Fraction(fattori[0]))
+    for valore in fattori[1:]:
+        corrente = Operazione("*", (corrente, Numero(Fraction(valore))))
+    return corrente
+
+
+def _intervallo_termini(valore: int, limite: int,
+                        minimo: int, massimo: int) -> tuple[int, int] | None:
+    """Numero minimo di termini necessari per rappresentare ``valore``."""
+    if limite < 1 or minimo < 1 or massimo < minimo:
+        return None
+    necessari = max(1, math.ceil(abs(int(valore)) / limite))
+    inferiore = max(minimo, necessari)
+    return (inferiore, massimo) if inferiore <= massimo else None
+
+
+def _somma_casuale(valore: int, numero_termini: int, limite: int,
+                   rng: random.Random, evita_zeri: bool = True) -> list[int] | None:
+    """Costruisce ``numero_termini`` interi in [-M, M] con somma esatta.
+
+    A ogni passaggio il residuo viene ristretto usando il numero di termini
+    ancora disponibili, così l'estrazione è sempre matematicamente fattibile.
+    """
+    if numero_termini < 2 or limite < 1:
+        return None
+    for evita in ((True, False) if evita_zeri else (False,)):
+        for _ in range(60):
+            residuo = valore
+            termini: list[int] = []
+            for indice in range(numero_termini - 1):
+                rimanenti = numero_termini - indice - 1
+                inferiore = max(-limite, residuo - rimanenti * limite)
+                superiore = min(limite, residuo + rimanenti * limite)
+                if inferiore > superiore:
+                    break
+                ammessi = [v for v in range(inferiore, superiore + 1)
+                           if not (evita and v == 0)]
+                if not ammessi:
+                    ammessi = list(range(inferiore, superiore + 1))
+                scelto = rng.choice(ammessi)
+                termini.append(scelto)
+                residuo -= scelto
+            else:
+                if -limite <= residuo <= limite and not (evita and residuo == 0):
+                    termini.append(residuo)
+                    rng.shuffle(termini)
+                    return termini
+    return None
+
+
+def _scomponi(restante: int, slot: int, limite: int,
+              rng: random.Random) -> list[int] | None:
+    """Scompone ``restante`` in ``slot`` fattori interi in [1, limite]."""
+    if slot < 1 or restante < 1 or restante > limite ** slot:
+        return None
+    if slot == 1:
+        return [restante] if restante <= limite else None
+    divisori = [d for d in range(1, min(limite, restante) + 1)
+                if restante % d == 0]
+    divisori.sort(key=lambda d: (d == 1, rng.random()))
+    for divisore in divisori:
+        resto = restante // divisore
+        sotto = _scomponi(resto, slot - 1, limite, rng)
+        if sotto is not None:
+            return [divisore] + sotto
+    return None
+
+
+def _fattori_casuali(valore: int, numero_fattori: int, limite: int,
+                     rng: random.Random) -> list[int] | None:
+    """Fattori in [-M, M] con prodotto esattamente ``valore``.
+
+    Restituisce ``None`` quando una scomposizione ammissibile non esiste: il
+    generatore principale può allora lasciare il numero invariato.
+    """
+    if numero_fattori < 1 or limite < 1:
+        return None
+    assoluto = abs(int(valore))
+    if assoluto == 0:
+        fattori = [0] + [rng.choice((-1, 1)) for _ in range(numero_fattori - 1)]
+    else:
+        base = _scomponi(assoluto, numero_fattori, limite, rng)
+        if base is None:
+            return None
+        indici = list(range(numero_fattori))
+        rng.shuffle(indici)
+        quanti = rng.randint(0, numero_fattori)
+        parita = 0 if valore > 0 else 1
+        if quanti % 2 != parita:
+            quanti = quanti - 1 if quanti > 0 else 1
+        negati = set(indici[:quanti])
+        fattori = [-v if i in negati else v for i, v in enumerate(base)]
+    rng.shuffle(fattori)
+    return fattori
+
+
+def _conta_nodi(nodo: Any) -> int:
+    return sum(1 for _ in iter_nodi(nodo))
+
+
+def _conta_operatori(nodo: Any) -> int:
+    return sum(1 for _, n in iter_nodi(nodo) if isinstance(n, Operazione))
+
+
+def _conta_prodotti(nodo: Any) -> int:
+    return sum(1 for _, n in iter_nodi(nodo)
+               if isinstance(n, Operazione) and n.operatore == "*")
+
+
+# Precedenze usate solo per il rendering compatto delle generazioni.
+_PRECEDENZE = {"+": 1, "-": 1, "*": 2, "/": 2, "^": 3}
+
+
+def _testo_compatto(nodo: Any, precedenza_padre: int = 0,
+                    figlio_destro: bool = False,
+                    ambiguo: bool = False,
+                    forza_parentesi: bool = False) -> str:
+    """Renderizza l'AST con le sole parentesi rese necessarie dalle precedenze."""
+    if isinstance(nodo, Numero):
+        valore = nodo.valore
+        testo_valore = (str(valore.numerator) if valore.denominator == 1
+                        else f"{valore.numerator}/{valore.denominator}")
+        if valore < 0 and (figlio_destro or ambiguo):
+            return f"({testo_valore})"
+        return testo_valore
+    if isinstance(nodo, Variabile):
+        return nodo.nome
+    if isinstance(nodo, Funzione):
+        return f"{nodo.nome}({','.join(_testo_compatto(a) for a in nodo.argomenti)})"
+    if isinstance(nodo, Gruppo):
+        return f"({_testo_compatto(nodo.nodo)})"
+    if isinstance(nodo, Operazione):
+        if nodo.unario:
+            interno = _testo_compatto(nodo.figli[0], 3)
+            segno = "-" if nodo.operatore == "-" else "+"
+            risultato = segno + interno
+            return f"({risultato})" if precedenza_padre > 3 else risultato
+        op = nodo.operatore
+        prec = _PRECEDENZE.get(op, 2)
+        parti = [
+            _testo_compatto(figlio, prec, indice > 0,
+                            (figlio_destro or ambiguo) and indice == 0,
+                            op in ("-", "/") and indice > 0)
+            for indice, figlio in enumerate(nodo.figli)
+        ]
+        if op == "^":
+            risultato = "^".join(parti)
+        elif op == "/" and len(parti) == 2:
+            risultato = f"{parti[0]}/{parti[1]}"
+        else:
+            separatore = f" {op} " if op in ("+", "-") else "*"
+            risultato = separatore.join(parti)
+        # A destra di '-' e '/' una sottoespressione della stessa precedenza
+        # deve restare fra parentesi per non cambiare il valore.
+        if (forza_parentesi or prec < precedenza_padre or
+                (figlio_destro and prec == precedenza_padre and op in ("-", "/"))):
+            return f"({risultato})"
+        return risultato
+    return testo(nodo)
+
+
+def _profondita(nodo: Any) -> int:
+    return max((profondita(percorso) for percorso, _ in iter_nodi(nodo)), default=0)
+
+
+class espressioni:
+    """Espressione matematica strutturata, indipendente dalla presentazione."""
+
+    def __init__(self, espressione: Any, *, condizioni: Iterable[str] = (),
+                 definizioni: dict[str, DefinizioneFunzione] | None = None):
+        if isinstance(espressione, espressioni):
+            self.radice = espressione.radice
+            self.testo_originale = espressione.testo_originale
+            self.condizioni = tuple(espressione.condizioni)
+            self.definizioni = dict(espressione.definizioni)
+            return
+        if isinstance(espressione, str):
+            self.radice = parse(espressione)
+            self.testo_originale = espressione
+        else:
+            self.radice = espressione
+            self.testo_originale = testo(espressione)
+        self.condizioni = tuple(condizioni)
+        self.definizioni = dict(definizioni or {})
+
+    @classmethod
+    def da_nodo(cls, nodo: Any, *, condizioni: Iterable[str] = (),
+                definizioni: dict[str, DefinizioneFunzione] | None = None) -> "espressioni":
+        return cls(nodo, condizioni=condizioni, definizioni=definizioni)
+
+    @classmethod
+    def da_frazione(cls, valore: Any) -> "espressioni":
+        from .compatibilita import da_frac
+        frazione = da_frac(valore)
+        from .nodi import Numero
+        return cls(Numero(frazione))
+
+    def clone(self) -> "espressioni":
+        return espressioni(self)
+
+    @property
+    def chiave_strutturale(self) -> tuple:
+        return chiave(self.radice)
+
+    def __str__(self) -> str:
+        return testo(self.radice)
+
+    def __repr__(self) -> str:
+        return f"espressioni({self.testo_originale!r}) -> {testo(self.radice)!r}"
+
+    def __eq__(self, altro: Any) -> bool:
+        if isinstance(altro, espressioni):
+            return chiave(self.radice) == chiave(altro.radice)
+        if isinstance(altro, str):
+            return testo(self.radice) == altro
+        return NotImplemented
+
+    # ------------------------------------------------------------------
+    # API richieste
+    # ------------------------------------------------------------------
+
+    def trova_semplificazioni(self, categorie: tuple[str, ...] | None = None) -> list[dict[str, Any]]:
+        return trova_semplificazioni(self.radice, categorie or CATEGORIE)
+
+    def esegui_passaggio(self, granularita: Granularita | None = None,
+                         categorie: tuple[str, ...] | None = None) -> Passaggio | None:
+        """Esegue una o più trasformazioni e restituisce il passaggio.
+
+        ``self`` resta invariato: il nuovo stato è in ``passaggio.dopo``.
+        """
+        passaggio = esegui_un_passaggio(
+            self.radice, granularita or Granularita.uno(), categorie, self.condizioni,
+        )
+        return passaggio
+
+    def semplifica_passaggi(self, granularita: Granularita | None = None,
+                            categorie: tuple[str, ...] | None = None,
+                            massimo_passaggi: int = 200) -> list[Passaggio]:
+        """Restituisce la sequenza degli stati intermedi secondo la granularità."""
+        granularita = granularita or Granularita.uno()
+        passaggi: list[Passaggio] = []
+        corrente = self.radice
+        for _ in range(massimo_passaggi):
+            passaggio = esegui_un_passaggio(
+                corrente, granularita, categorie, self.condizioni,
+            )
+            if passaggio is None:
+                break
+            passaggio.indice = len(passaggi) + 1
+            passaggi.append(passaggio)
+            corrente = passaggio.dopo
+        return passaggi
+
+    def semplifica_completa(self, categorie: tuple[str, ...] | None = None) -> "espressioni":
+        """Porta l'espressione al risultato finale in un unico passaggio logico."""
+        categorie = tuple(categorie) if categorie else CATEGORIE
+        passaggi = self.semplifica_passaggi(Granularita.tutto(categorie), categorie)
+        if not passaggi:
+            return self.clone()
+        return espressioni(passaggi[-1].dopo, condizioni=self.condizioni,
+                           definizioni=self.definizioni)
+
+    def risultato(self) -> Fraction | Any:
+        """Valore esatto se l'espressione è numerica, altrimenti l'AST finale."""
+        finale = self.semplifica_completa()
+        try:
+            return valore_esatto(finale.radice)
+        except (ValueError, ZeroDivisionError, OverflowError):
+            return finale.radice
+
+    def valore_esatto(self) -> Fraction:
+        return valore_esatto(self.radice)
+
+    # ------------------------------------------------------------------
+    # Forma normale e classificazione
+    # ------------------------------------------------------------------
+
+    def forma_normale(self) -> FormaNormale:
+        """Restituisce i termini simili sommati, con chiavi strutturali.
+
+        Per le espressioni puramente polinomiali si appoggia a ``polix``,
+        che sviluppa prodotti e potenze. Quando ``polix`` non è applicabile
+        (per esempio perché compaiono funzioni), usa l'AST del motore e la
+        separazione coefficiente/parte letterale già presente in ``nodi``.
+        """
+        termini: dict[tuple, Fraction] = {}
+        origine = "ast"
+        try:
+            from metodi import polix as Polix
+            polinomio = Polix.parse(self.testo_originale)
+            if not isinstance(polinomio, Polix):
+                raise ValueError("l'espressione non è un polinomio in x")
+            for grado, coeff in enumerate(polinomio.p):
+                valore = Fraction(str(coeff))
+                if valore != 0:
+                    termini[monomio_x(grado)] = valore
+            origine = "polix"
+        except Exception:
+            termini = {}
+
+        if not termini:
+            radice = self.semplifica_completa().radice
+            for termine in termini_somma(radice):
+                try:
+                    coeff, lettera = coefficiente_e_lettera(termine)
+                except (ValueError, ZeroDivisionError):
+                    continue
+                if coeff == 0:
+                    continue
+                termini[lettera] = termini.get(lettera, Fraction(0)) + coeff
+
+        return FormaNormale(termini, origine=origine)
+
+    def grado(self, variabile: str = "x") -> int | None:
+        return self.forma_normale().grado(variabile)
+
+    def classifica(self, variabile: str = "x") -> str:
+        """Classifica l'espressione come polinomio di grado 1, 2 o altro."""
+        return self.forma_normale().classifica(variabile)
+
+    def a_mathml(self) -> str:
+        return mml.mathml(self.radice)
+
+    # ------------------------------------------------------------------
+    # Funzioni definite dall'utente
+    # ------------------------------------------------------------------
+
+    def definisci_funzione(self, nome: str, parametro: str, espressione: Any) -> None:
+        """Registra una definizione; non la applica automaticamente."""
+        corpo = espressione if not isinstance(espressione, str) else parse(espressione)
+        self.definizioni[nome] = DefinizioneFunzione(nome, parametro, corpo)
+
+    def applica_funzione(self, nome: str, argomento: Any) -> "espressioni":
+        """Applica una definizione a un argomento, senza espanderla."""
+        definizione = self.definizioni.get(nome)
+        if definizione is None:
+            raise KeyError(f"Funzione non definita: {nome}")
+        argomento_nodo = parse(argomento) if isinstance(argomento, str) else argomento
+        corpo = sostituisci_variabile(definizione.espressione, definizione.parametro, argomento_nodo)
+        return espressioni(corpo, condizioni=self.condizioni, definizioni=self.definizioni)
+
+    def espandi_funzioni(self, profondita_massima: int = 20) -> "espressioni":
+        """Sostituisce le applicazioni con le definizioni, su richiesta."""
+        def espandi(nodo: Any, livello: int) -> Any:
+            if livello > profondita_massima:
+                return nodo
+            if isinstance(nodo, Funzione) and nodo.nome in self.definizioni:
+                definizione = self.definizioni[nodo.nome]
+                argomento = nodo.argomenti[0] if nodo.argomenti else Variabile(definizione.parametro)
+                corpo = sostituisci_variabile(definizione.espressione, definizione.parametro, argomento)
+                return espandi(corpo, livello + 1)
+            from .nodi import figli
+            figli_nodo = figli(nodo)
+            if not figli_nodo:
+                return nodo
+            nuovi = tuple(espandi(f, livello) for f in figli_nodo)
+            from .nodi import Gruppo, Operazione, Radice
+            if isinstance(nodo, Funzione):
+                return Funzione(nodo.nome, nuovi)
+            if isinstance(nodo, Operazione):
+                return Operazione(nodo.operatore, nuovi, nodo.unario)
+            if isinstance(nodo, Gruppo):
+                return Gruppo(nuovi[0], nodo.esplicito)
+            if isinstance(nodo, Radice):
+                return Radice(nuovi[0], nuovi[1])
+            return nodo
+
+        return espressioni(espandi(self.radice, 0), condizioni=self.condizioni,
+                           definizioni=self.definizioni)
+
+    def contiene_variabile(self, nome: str) -> bool:
+        return contiene_variabile(self.radice, nome)
+
+    # ------------------------------------------------------------------
+    # Generatore ricorsivo di espressioni a livelli (istruzioni.txt)
+    # ------------------------------------------------------------------
+
+    def testo_compatto(self) -> str:
+        """Testo dell'espressione con le sole parentesi necessarie."""
+        return _testo_compatto(self.radice)
+
+    @classmethod
+    def da_valore(cls, valore: Any) -> "espressioni":
+        """Livello 0: l'obiettivo numerico, come nodo ``Numero`` esatto."""
+        frazione = Fraction(valore)
+        if frazione.denominator != 1:
+            raise ValueError("Il valore iniziale del generatore deve essere intero.")
+        return cls(Numero(frazione))
+
+    def genera_somma(self, *, minimo_termini: int = 2, massimo_termini: int = 6,
+                     limite: int = 20, seed: int | None = None) -> "espressioni":
+        """Restituisce una somma casuale con esattamente il valore di ``self``."""
+        obiettivo = self.valore_esatto()
+        if obiettivo.denominator != 1:
+            raise ValueError("La generazione di somme richiede un valore intero.")
+        rng = random.Random(seed)
+        intervallo = _intervallo_termini(
+            int(obiettivo), int(limite), int(minimo_termini), int(massimo_termini))
+        if intervallo is None:
+            raise ValueError("Nessuna somma ammissibile con i parametri richiesti.")
+        numero = rng.randint(*intervallo)
+        termini = _somma_casuale(int(obiettivo), numero, int(limite), rng)
+        if termini is None:
+            raise ValueError("Nessuna somma ammissibile con i parametri richiesti.")
+        generata = espressioni(_ast_somma(termini))
+        if generata.valore_esatto() != obiettivo:
+            raise AssertionError("La somma generata non conserva il valore iniziale.")
+        return generata
+
+    def genera_prodotto(self, *, minimo_fattori: int = 2, massimo_fattori: int = 4,
+                        limite: int = 20, seed: int | None = None) -> "espressioni | None":
+        """Restituisce un prodotto casuale con il valore di ``self``, o ``None``.
+
+        ``None`` è l'indicazione controllata di impossibilità prevista dalle
+        istruzioni: il generatore principale può lasciare invariato quel numero.
+        """
+        obiettivo = self.valore_esatto()
+        if obiettivo.denominator != 1:
+            raise ValueError("La generazione di prodotti richiede un valore intero.")
+        rng = random.Random(seed)
+        numero = rng.randint(int(minimo_fattori), int(massimo_fattori))
+        fattori = _fattori_casuali(int(obiettivo), numero, int(limite), rng)
+        if fattori is None:
+            return None
+        generato = espressioni(_ast_prodotto(fattori))
+        if generato.valore_esatto() != obiettivo:
+            raise AssertionError("Il prodotto generato non conserva il valore iniziale.")
+        return generato
+
+    def genera_livelli(self, *, livelli: int = 4, limite: int = 20,
+                       minimo_termini: int = 2, massimo_termini: int = 6,
+                       minimo_fattori: int = 2, massimo_fattori: int = 4,
+                       massimo_espansioni_per_livello: int = 2,
+                       probabilita_somma: float = 0.5,
+                       lascia_non_sviluppati: float = 0.2,
+                       limita_anche_target: bool = False,
+                       minimo_operazioni: int = 1,
+                       minimo_moltiplicazioni: int = 1,
+                       minimo_parentesi: int = 0,
+                       max_profondita: int = 8, max_nodi: int = 120,
+                       massimo_tentativi: int = 60,
+                       seed: int | None = None) -> GenerazioneRicorsiva:
+        """Costruisce e conserva tutti i livelli dell'espressione ricorsiva.
+
+        Livello 0 è il valore iniziale, il livello 1 introduce una somma, il
+        livello 2 introduce i prodotti; i livelli successivi scelgono casualmente
+        quali numeri espandere e con quale algoritmo. Ogni sostituzione è
+        accettata solo se il valore esatto del nodo resta identico.
+        """
+        obiettivo = self.valore_esatto()
+        if obiettivo.denominator != 1:
+            raise ValueError("Il generatore a livelli richiede un valore intero.")
+        if limita_anche_target and abs(int(obiettivo)) > int(limite):
+            raise ValueError("Il valore iniziale supera il limite richiesto.")
+        numero_livelli = max(1, int(livelli))
+        limite = int(limite)
+        rng = random.Random(seed)
+        parametri: dict[str, Any] = {
+            "valore_iniziale": int(obiettivo), "limite": limite,
+            "livelli": numero_livelli,
+            "minimo_termini": int(minimo_termini),
+            "massimo_termini": int(massimo_termini),
+            "minimo_fattori": int(minimo_fattori),
+            "massimo_fattori": int(massimo_fattori),
+            "massimo_espansioni_per_livello": int(massimo_espansioni_per_livello),
+            "probabilita_somma": float(probabilita_somma),
+            "lascia_non_sviluppati": float(lascia_non_sviluppati),
+            "limita_anche_target": bool(limita_anche_target),
+            "minimo_operazioni": int(minimo_operazioni),
+            "minimo_moltiplicazioni": int(minimo_moltiplicazioni),
+            "minimo_parentesi": int(minimo_parentesi),
+            "max_profondita": int(max_profondita), "max_nodi": int(max_nodi),
+            "massimo_tentativi": int(massimo_tentativi),
+        }
+        livelli_generati = [LivelloGenerato(0, self.clone(), "Risultato iniziale", obiettivo)]
+
+        def espandi(nodo: Any, tipo: str, quante: int,
+                    lascia: float | None = None) -> Any:
+            lascia = lascia_non_sviluppati if lascia is None else lascia
+            for _ in range(max(0, quante)):
+                percorsi = [p for p, n in iter_nodi(nodo) if isinstance(n, Numero)]
+                if not percorsi:
+                    break
+                rng.shuffle(percorsi)
+                cambiato = False
+                for percorso in percorsi[:max(4, massimo_tentativi // 4)]:
+                    if rng.random() < lascia:
+                        continue
+                    vecchio = nodo_in(nodo, percorso)
+                    valore_nodo = vecchio.valore
+                    if valore_nodo.denominator != 1:
+                        continue
+                    if tipo == "somma":
+                        intervallo = _intervallo_termini(
+                            int(valore_nodo), limite, minimo_termini, massimo_termini)
+                        if intervallo is None:
+                            continue
+                        numero = rng.randint(*intervallo)
+                        termini = _somma_casuale(int(valore_nodo), numero, limite, rng)
+                        if termini is None:
+                            continue
+                        sostituto = _ast_somma(termini)
+                    else:
+                        numero = rng.randint(minimo_fattori, massimo_fattori)
+                        fattori = _fattori_casuali(int(valore_nodo), numero, limite, rng)
+                        if fattori is None:
+                            continue
+                        sostituto = _ast_prodotto(fattori)
+                    if valore_esatto(sostituto) != valore_nodo:
+                        continue
+                    candidato = sostituisci(nodo, percorso, sostituto)
+                    if _conta_nodi(candidato) > max_nodi:
+                        continue
+                    if _profondita(candidato) > max_profondita:
+                        continue
+                    nodo = candidato
+                    cambiato = True
+                    break
+                if not cambiato:
+                    break
+            return nodo
+
+        def accetta(candidato: Any, precedente: Any) -> Any:
+            if valore_esatto(candidato) != obiettivo:
+                return precedente
+            if _conta_nodi(candidato) > max_nodi or _profondita(candidato) > max_profondita:
+                return precedente
+            return candidato
+
+        # Livello 1: somma obbligatoria, senza possibilità di lasciare il
+        # numero iniziale non sviluppato.
+        primo = accetta(espandi(self.radice, "somma", 1, lascia=0.0), self.radice)
+        livelli_generati.append(
+            LivelloGenerato(1, espressioni(primo), "Somma", valore_esatto(primo)))
+
+        corrente = primo
+        if numero_livelli >= 2:
+            # Livello 2: introduzione obbligatoria dei prodotti.
+            secondo = accetta(
+                espandi(primo, "prodotto", max(1, massimo_espansioni_per_livello),
+                        lascia=0.0),
+                primo,
+            )
+            livelli_generati.append(
+                LivelloGenerato(2, espressioni(secondo), "Prodotti", valore_esatto(secondo)))
+            corrente = secondo
+
+        for indice in range(3, numero_livelli + 1):
+            tipo = "somma" if rng.random() < probabilita_somma else "prodotto"
+            quante = rng.randint(1, max(1, massimo_espansioni_per_livello))
+            candidato = accetta(espandi(corrente, tipo, quante), corrente)
+            if indice == numero_livelli:
+                # Controlli di complessità minima prima di fissare il livello.
+                for _ in range(max(0, massimo_tentativi)):
+                    carenze = []
+                    if _conta_operatori(candidato) < minimo_operazioni:
+                        carenze.append("somma")
+                    if _conta_prodotti(candidato) < minimo_moltiplicazioni:
+                        carenze.append("prodotto")
+                    if (minimo_parentesi and
+                            testo(candidato).count("(") < minimo_parentesi):
+                        carenze.append("somma")
+                    if not carenze:
+                        break
+                    prossimo = accetta(
+                        espandi(candidato, carenze[0], 1), candidato)
+                    if prossimo is candidato:
+                        break
+                    candidato = prossimo
+            corrente = candidato
+            livelli_generati.append(
+                LivelloGenerato(indice, espressioni(corrente),
+                                f"Espansione ({tipo})", valore_esatto(corrente)))
+
+        return GenerazioneRicorsiva(
+            valore_iniziale=obiettivo, parametri=parametri, seed=seed,
+            livelli=tuple(livelli_generati),
+        )

@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "library": {"id": "espressioni_frazioni", "name": "Espressioni con frazioni", "description": "Espressioni esatte con frazioni positive e negative."},
+  "exercises": [
+    {
+      "id": "espressioni_frazioni.livello1.es1",
+      "name": "Somma frazionaria",
+      "level": "livello1",
+      "description": "Somma due frazioni con denominatori diversi e semplifica il risultato.",
+      "parameters": [], "fields": [], "source": {"file": "Dati/Librerie/Matematica/Numeri casuali/espressioni_frazioni.json", "symbol": "livello1.es1"},
+      "generator": {"language": "python", "entry_point": "livello1.es1", "dependencies": [{"module": "fractions"}, {"module": "random"}], "code": "import random\nfrom fractions import Fraction\nclass livello1:\n    @staticmethod\n    def es1():\n        rng=random.Random(); p=rng.randint(1,5); q=rng.randint(2,7); r=rng.randint(1,5); s=rng.randint(2,7)\n        a=Fraction(p,q); b=Fraction(r,s); c=a+b\n        testo=f'Calcola: {p}/{q} + {r}/{s}.'\n        svolgimento=f'<p>Minimo comune denominatore: {p*s+r*q}/{q*s}; risultato semplificato: {c.numerator}/{c.denominator}</p>'\n        return [testo,svolgimento,f'{c.numerator}/{c.denominator}' if c.denominator!=1 else str(c.numerator)]"}
+    }
+  ]
+}

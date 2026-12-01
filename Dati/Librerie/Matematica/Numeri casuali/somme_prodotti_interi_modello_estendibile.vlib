@@ -1,0 +1,582 @@
+LIBRERIA somme_prodotti_interi
+  NOME "Somme e prodotti di interi"
+  DESCRIZIONE "Espressioni numeriche con somme, prodotti e parentesi, predisposte per l'estensione a frazioni e polinomi."
+  VERSIONE 1
+
+  DIPENDENZE
+    IMPORTA random
+    DA fractions IMPORTA Fraction
+  FINE DIPENDENZE
+
+  METODI INTERNI
+    # --- Modello matematico ---
+    METODO numero
+      CODICE
+def numero(valore):
+    return {"tipo": "numero", "valore": int(valore)}
+FINE CODICE
+    FINE METODO
+    METODO razionale
+      CODICE
+def razionale(numeratore, denominatore=1):
+    q = Fraction(numeratore, denominatore)
+    return {"tipo": "razionale", "numeratore": q.numerator,
+            "denominatore": q.denominator}
+FINE CODICE
+    FINE METODO
+    METODO monomio
+      CODICE
+def monomio(coefficiente=1, **variabili):
+    q = coefficiente if isinstance(coefficiente, Fraction) else Fraction(coefficiente)
+    return {"tipo": "monomio",
+            "coefficiente": [q.numerator, q.denominator],
+            "variabili": {k: int(v) for k, v in variabili.items() if int(v) != 0}}
+FINE CODICE
+    FINE METODO
+    METODO polinomio
+      CODICE
+def polinomio(termini):
+    return {"tipo": "polinomio", "termini": [_copia_elemento(x) for x in termini]}
+FINE CODICE
+    FINE METODO
+    METODO prodotto
+      CODICE
+def prodotto(*fattori):
+    # Il prodotto può contenere numeri, frazioni, monomi, polinomi,
+    # gruppi o altri prodotti: non è limitato a due fattori numerici.
+    return {"tipo": "prodotto", "fattori": [_copia_elemento(x) for x in fattori]}
+FINE CODICE
+    FINE METODO
+    METODO gruppo
+      CODICE
+def gruppo(elementi, segno=1):
+    return {"tipo": "gruppo", "segno": 1 if segno >= 0 else -1,
+            "elementi": [_copia_elemento(x) for x in elementi]}
+FINE CODICE
+    FINE METODO
+    METODO _copia_elemento
+      CODICE
+def _copia_elemento(x):
+    t = x["tipo"]
+    if t == "numero":
+        return numero(x["valore"])
+    if t == "razionale":
+        return razionale(x["numeratore"], x["denominatore"])
+    if t == "monomio":
+        c = Fraction(*x["coefficiente"])
+        return monomio(c, **x.get("variabili", {}))
+    if t == "polinomio":
+        return polinomio(x["termini"])
+    if t == "prodotto":
+        return prodotto(*x["fattori"])
+    if t == "gruppo":
+        return gruppo(x["elementi"], x.get("segno", 1))
+    raise ValueError("Tipo di elemento non riconosciuto: " + str(t))
+FINE CODICE
+    FINE METODO
+
+    # --- Algebra canonica ---
+    METODO _p_somma
+      CODICE
+def _p_somma(a, b):
+    c = dict(a)
+    for m, coeff in b.items():
+        c[m] = c.get(m, Fraction(0)) + coeff
+        if c[m] == 0:
+            del c[m]
+    return c
+FINE CODICE
+    FINE METODO
+    METODO _p_prodotto
+      CODICE
+def _p_prodotto(a, b):
+    c = {}
+    for ma, ca in a.items():
+        for mb, cb in b.items():
+            potenze = dict(ma)
+            for var, esp in mb:
+                potenze[var] = potenze.get(var, 0) + esp
+            chiave = tuple(sorted((v, e) for v, e in potenze.items() if e))
+            c[chiave] = c.get(chiave, Fraction(0)) + ca * cb
+    return {m: q for m, q in c.items() if q != 0}
+FINE CODICE
+    FINE METODO
+    METODO _polinomio_elemento
+      CODICE
+def _polinomio_elemento(x):
+    t = x["tipo"]
+    if t == "numero":
+        q = Fraction(int(x["valore"]))
+        return {} if q == 0 else {(): q}
+    if t == "razionale":
+        q = Fraction(x["numeratore"], x["denominatore"])
+        return {} if q == 0 else {(): q}
+    if t == "monomio":
+        q = Fraction(*x["coefficiente"])
+        m = tuple(sorted((v, int(e)) for v, e in x.get("variabili", {}).items() if int(e)))
+        return {} if q == 0 else {m: q}
+    if t == "polinomio":
+        risultato = {}
+        for termine in x["termini"]:
+            risultato = _p_somma(risultato, _polinomio_elemento(termine))
+        return risultato
+    if t == "gruppo":
+        risultato = _polinomio_vettore(x["elementi"])
+        return {m: -q for m, q in risultato.items()} if x.get("segno", 1) < 0 else risultato
+    if t == "prodotto":
+        risultato = {(): Fraction(1)}
+        for fattore in x["fattori"]:
+            risultato = _p_prodotto(risultato, _polinomio_elemento(fattore))
+        return risultato
+    raise ValueError("Tipo di elemento non riconosciuto: " + str(t))
+FINE CODICE
+    FINE METODO
+    METODO _polinomio_vettore
+      CODICE
+def _polinomio_vettore(vettore):
+    risultato = {}
+    for elemento in vettore:
+        risultato = _p_somma(risultato, _polinomio_elemento(elemento))
+    return risultato
+FINE CODICE
+    FINE METODO
+    METODO calcolo_algebrico
+      CODICE
+def calcolo_algebrico(espressione):
+    """Valuta un nodo o un vettore e restituisce il polinomio canonico."""
+    if isinstance(espressione, list):
+        return _polinomio_vettore(espressione)
+    return _polinomio_elemento(espressione)
+FINE CODICE
+    FINE METODO
+
+    # --- Valutazione numerica ---
+    METODO _valore_intero_elemento
+      CODICE
+def _valore_intero_elemento(x):
+    # Compatibilità con gli esercizi storici del livello base.
+    t = x["tipo"]
+    if t == "numero":
+        return int(x["valore"])
+    if t == "prodotto":
+        valore = 1
+        for f in x["fattori"]:
+            valore *= _valore_intero_elemento(f)
+        return valore
+    if t == "gruppo":
+        v = calcolo_totale(x["elementi"])
+        return (-1 if x.get("segno", 1) < 0 else 1) * v
+    if t == "razionale":
+        q = Fraction(x["numeratore"], x["denominatore"])
+        if q.denominator != 1:
+            raise TypeError("Il risultato non è un intero.")
+        return q.numerator
+    raise TypeError("Elemento non appartenente al generatore intero corrente.")
+FINE CODICE
+    FINE METODO
+    METODO valore_elemento
+      CODICE
+def valore_elemento(elemento):
+    return _valore_intero_elemento(elemento)
+FINE CODICE
+    FINE METODO
+    METODO calcolo_totale
+      CODICE
+def calcolo_totale(vettore):
+    """Calcolo numerico compatibile con le sei prove intere attuali."""
+    return sum(valore_elemento(x) for x in vettore)
+FINE CODICE
+    FINE METODO
+
+    # --- Rappresentazione MathML ---
+    METODO _mostra_razionale
+      CODICE
+def _mostra_razionale(q):
+    q = Fraction(q)
+    if q.denominator == 1:
+        return mn(abs(q.numerator))
+    return "<mfrac>" + mn(abs(q.numerator)) + mn(q.denominator) + "</mfrac>"
+FINE CODICE
+    FINE METODO
+    METODO _mostra_monomio
+      CODICE
+def _mostra_monomio(q, variabili):
+    q = Fraction(q)
+    parti = []
+    if q < 0:
+        parti.append(mo("−"))
+    if abs(q) != 1 or not variabili:
+        parti.append(_mostra_razionale(abs(q)))
+    for var, esp in sorted(variabili.items()):
+        base = mo(str(var))
+        parti.append(base if int(esp) == 1 else "<msup>" + base + mn(int(esp)) + "</msup>")
+    return "".join(parti) if parti else mn("0")
+FINE CODICE
+    FINE METODO
+    METODO _mostra_polinomio
+      CODICE
+def _mostra_polinomio(canonico):
+    if not canonico:
+        return mn("0")
+    ordinati = sorted(canonico.items(),
+                      key=lambda z: (sum(e for _, e in z[0]), z[0]),
+                      reverse=True)
+    parti = []
+    for i, (mon, coeff) in enumerate(ordinati):
+        segno = -1 if coeff < 0 else 1
+        corpo = _mostra_monomio(abs(coeff), dict(mon))
+        if i == 0:
+            if segno < 0:
+                parti.append(mo("−"))
+        else:
+            parti.append(mo("−" if segno < 0 else "+"))
+        parti.append(corpo)
+    return "".join(parti)
+FINE CODICE
+    FINE METODO
+    METODO _mostra_elemento
+      CODICE
+def _mostra_elemento(x):
+    t = x["tipo"]
+    if t == "numero":
+        n = int(x["valore"])
+        return (mo("−") if n < 0 else "") + mn(abs(n))
+    if t == "razionale":
+        q = Fraction(x["numeratore"], x["denominatore"])
+        return (mo("−") if q < 0 else "") + _mostra_razionale(abs(q))
+    if t in ("monomio", "polinomio"):
+        return _mostra_polinomio(_polinomio_elemento(x))
+    if t == "gruppo":
+        corpo = _mostra_somma(x["elementi"])
+        return (mo("−") if x.get("segno", 1) < 0 else "") + parentesi(corpo)
+    if t == "prodotto":
+        return mo("·").join(
+            parentesi(_mostra_elemento(f)) if f["tipo"] in ("somma", "polinomio", "gruppo") else _mostra_elemento(f)
+            for f in x["fattori"])
+    raise ValueError("Tipo di elemento non riconosciuto: " + str(t))
+FINE CODICE
+    FINE METODO
+    METODO _mostra_somma
+      CODICE
+def _mostra_somma(vettore):
+    parti = []
+    for i, x in enumerate(vettore):
+        t = x["tipo"]
+        if t == "numero":
+            n = int(x["valore"])
+            segno, corpo = (-1 if n < 0 else 1), mn(abs(n))
+        elif t == "gruppo":
+            segno = -1 if x.get("segno", 1) < 0 else 1
+            corpo = parentesi(_mostra_somma(x["elementi"]))
+        elif t == "prodotto":
+            segno, corpo = 1, _mostra_elemento(x)
+        else:
+            segno, corpo = 1, _mostra_elemento(x)
+        if i:
+            parti.append(mo("−" if segno < 0 else "+"))
+        elif segno < 0:
+            parti.append(mo("−"))
+        parti.append(corpo)
+    return riga("".join(parti) if parti else mn("0"))
+FINE CODICE
+    FINE METODO
+    METODO mostra_espressione
+      CODICE
+def mostra_espressione(vettore):
+    return mat(_mostra_somma(vettore))
+FINE CODICE
+    FINE METODO
+
+    # --- Generazione ---
+    METODO genera_intero
+      CODICE
+def genera_intero(minimo, massimo):
+    return numero(random.randint(minimo, massimo))
+FINE CODICE
+    FINE METODO
+    METODO genera_prodotto_interi
+      CODICE
+def genera_prodotto_interi(minimo, massimo):
+    return prodotto(genera_intero(minimo, massimo),
+                    genera_intero(minimo, massimo))
+FINE CODICE
+    FINE METODO
+    METODO genera_espressione
+      CODICE
+def genera_espressione(rmin=-20, rmax=20, nmin=-10, nmax=10,
+                       numero_numeri=4, numeri_moltiplicati=1,
+                       risultato=None):
+    valori = (rmin, rmax, nmin, nmax, numero_numeri, numeri_moltiplicati)
+    if not all(isinstance(x, int) and not isinstance(x, bool) for x in valori):
+        raise ValueError("I parametri della generazione devono essere interi.")
+    if rmin > rmax or nmin > nmax:
+        raise ValueError("Intervalli non validi.")
+    if numero_numeri < 2 or numeri_moltiplicati < 0 or numeri_moltiplicati >= numero_numeri:
+        raise ValueError("Numero di termini o di prodotti non valido.")
+    obiettivo = random.randint(rmin, rmax) if risultato is None else int(risultato)
+    quantita_numeri = numero_numeri - numeri_moltiplicati - 1
+    for _ in range(6000):
+        termini, parziale = [], 0
+        for _ in range(numeri_moltiplicati):
+            p = genera_prodotto_interi(nmin, nmax)
+            termini.append(p)
+            parziale += _valore_intero_elemento(p)
+        for _ in range(quantita_numeri):
+            n = genera_intero(nmin, nmax)
+            termini.append(n)
+            parziale += n["valore"]
+        mancante = obiettivo - parziale
+        if nmin <= mancante <= nmax:
+            termini.append(numero(mancante))
+            random.shuffle(termini)
+            return termini
+    raise ValueError("Nessuna combinazione valida per il risultato richiesto.")
+FINE CODICE
+    FINE METODO
+    METODO genera_annidata
+      CODICE
+def genera_annidata():
+    for _ in range(120):
+        esterna = genera_espressione()
+        indici = [i for i, x in enumerate(esterna) if x["tipo"] == "numero"]
+        random.shuffle(indici)
+        for i in indici:
+            obiettivo = esterna[i]["valore"]
+            try:
+                interna = genera_espressione(nmin=-10, nmax=10,
+                    numero_numeri=3, numeri_moltiplicati=1, risultato=obiettivo)
+            except ValueError:
+                continue
+            esterna[i] = gruppo(interna)
+            return esterna
+    raise ValueError("Non è stato possibile generare una parentesi valida.")
+FINE CODICE
+    FINE METODO
+
+    # --- Svolgimento didattico ---
+    METODO _nega_elemento
+      CODICE
+def _nega_elemento(x):
+    n = _copia_elemento(x)
+    if n["tipo"] == "numero":
+        n["valore"] = -n["valore"]
+    elif n["tipo"] == "prodotto" and n["fattori"]:
+        n["fattori"][0] = numero(-_valore_intero_elemento(n["fattori"][0]))
+    elif n["tipo"] == "gruppo":
+        n["segno"] *= -1
+    return n
+FINE CODICE
+    FINE METODO
+    METODO _contiene_gruppo_negativo
+      CODICE
+def _contiene_gruppo_negativo(v):
+    return any((x["tipo"] == "gruppo" and
+                (x.get("segno", 1) < 0 or _contiene_gruppo_negativo(x["elementi"])))
+               for x in v)
+FINE CODICE
+    FINE METODO
+    METODO _distribuisci_negazioni
+      CODICE
+def _distribuisci_negazioni(v):
+    risultato = []
+    for x in v:
+        if x["tipo"] != "gruppo":
+            risultato.append(_copia_elemento(x))
+        elif x.get("segno", 1) < 0:
+            risultato.extend(_nega_elemento(y) for y in x["elementi"])
+        else:
+            risultato.append(gruppo(_distribuisci_negazioni(x["elementi"])))
+    return risultato
+FINE CODICE
+    FINE METODO
+    METODO _contiene_prodotto
+      CODICE
+def _contiene_prodotto(v):
+    return any(x["tipo"] == "prodotto" or
+               (x["tipo"] == "gruppo" and _contiene_prodotto(x["elementi"]))
+               for x in v)
+FINE CODICE
+    FINE METODO
+    METODO _prodotti_svolti
+      CODICE
+def _prodotti_svolti(v):
+    risultato = []
+    for x in v:
+        if x["tipo"] == "prodotto":
+            risultato.append(numero(_valore_intero_elemento(x)))
+        elif x["tipo"] == "gruppo":
+            interno = _prodotti_svolti(x["elementi"])
+            risultato.append(gruppo(interno, x.get("segno", 1)))
+        else:
+            risultato.append(_copia_elemento(x))
+    return risultato
+FINE CODICE
+    FINE METODO
+    METODO svolgimento_passo_passo
+      CODICE
+def svolgimento_passo_passo(v):
+    nuovo = [_copia_elemento(x) for x in v]
+    if _contiene_gruppo_negativo(nuovo):
+        return _distribuisci_negazioni(nuovo)
+    for i, x in enumerate(nuovo):
+        if x["tipo"] == "gruppo":
+            interno = svolgimento_passo_passo(x["elementi"])
+            if len(interno) == 1 and interno[0]["tipo"] == "numero":
+                nuovo[i] = interno[0]
+            else:
+                nuovo[i] = gruppo(interno)
+            return nuovo
+    for i, x in enumerate(nuovo):
+        if x["tipo"] == "prodotto":
+            nuovo[i] = numero(_valore_intero_elemento(x))
+            return nuovo
+    if len(nuovo) > 1:
+        nuovo = [numero(_valore_intero_elemento(nuovo[0]) +
+                        _valore_intero_elemento(nuovo[1]))] + nuovo[2:]
+    return nuovo
+FINE CODICE
+    FINE METODO
+    METODO svolgimento_stesso_livello
+      CODICE
+def svolgimento_stesso_livello(v):
+    nuovo = [_copia_elemento(x) for x in v]
+    if _contiene_gruppo_negativo(nuovo):
+        return _distribuisci_negazioni(nuovo)
+    if _contiene_prodotto(nuovo):
+        return _prodotti_svolti(nuovo)
+    if any(x["tipo"] == "gruppo" for x in nuovo):
+        return [numero(_valore_intero_elemento(x)) if x["tipo"] == "gruppo"
+                else _copia_elemento(x) for x in nuovo]
+    return [numero(calcolo_totale(nuovo))]
+FINE CODICE
+    FINE METODO
+    METODO _completo
+      CODICE
+def _completo(v):
+    return len(v) == 1 and v[0]["tipo"] == "numero"
+FINE CODICE
+    FINE METODO
+    METODO _soluzione_passaggi
+      CODICE
+def _soluzione_passaggi(v, modalita):
+    corrente = [_copia_elemento(x) for x in v]
+    parti = ["<p>" + mostra_espressione(corrente) + "</p>"]
+    for _ in range(200):
+        if _completo(corrente):
+            break
+        precedente = corrente
+        corrente = (svolgimento_stesso_livello(corrente) if modalita == "livelli"
+                    else svolgimento_passo_passo(corrente))
+        if corrente == precedente:
+            raise RuntimeError("Lo svolgimento non ha prodotto un nuovo passaggio.")
+        parti.append("<p>" + mostra_espressione(corrente) + "</p>")
+    if not _completo(corrente):
+        raise RuntimeError("Numero massimo di passaggi superato.")
+    return "".join(parti)
+FINE CODICE
+    FINE METODO
+    METODO crea_esercizio
+      CODICE
+def crea_esercizio(annidata=False, modalita="totale"):
+    if modalita not in ("totale", "livelli", "passo"):
+        raise ValueError("Modalità di svolgimento non riconosciuta.")
+    vettore = genera_annidata() if annidata else genera_espressione()
+    risultato = calcolo_totale(vettore)
+    testo = "<p>Calcola: " + mostra_espressione(vettore) + "</p>"
+    if modalita == "totale":
+        soluzione = "<p>Risultato: " + mat(riga(mn(risultato))) + "</p>"
+    else:
+        soluzione = _soluzione_passaggi(vettore, modalita)
+        soluzione += "<p>Risultato: " + mat(riga(mn(risultato))) + "</p>"
+    return [testo, soluzione, str(risultato)]
+FINE CODICE
+    FINE METODO
+  FINE METODI INTERNI
+
+  METODI ESTERNI
+    METODO mn DA metodi.metodi_visualizzazione
+    METODO mo DA metodi.metodi_visualizzazione
+    METODO mat DA metodi.metodi_visualizzazione
+    METODO riga DA metodi.metodi_visualizzazione
+    METODO parentesi DA metodi.metodi_visualizzazione
+  FINE METODI ESTERNI
+
+  ESERCIZIO Calcolo immediato
+    DESCRIZIONE "Calcola un'espressione con somme algebriche e prodotti di numeri interi."
+    LIVELLO livellobase
+    DATI
+      annidata = false
+      modalita = "totale"
+    FINE DATI
+    CODICE
+def genera(dati):
+    return crea_esercizio(dati["annidata"], dati["modalita"])
+FINE CODICE
+  FINE ESERCIZIO
+
+  ESERCIZIO Priorità delle operazioni
+    DESCRIZIONE "Svolgi per livelli un'espressione con somme algebriche e prodotti."
+    LIVELLO livellobase
+    DATI
+      annidata = false
+      modalita = "livelli"
+    FINE DATI
+    CODICE
+def genera(dati):
+    return crea_esercizio(dati["annidata"], dati["modalita"])
+FINE CODICE
+  FINE ESERCIZIO
+
+  ESERCIZIO Calcolo passo passo
+    DESCRIZIONE "Svolgi un'espressione mostrando una sola operazione per passaggio."
+    LIVELLO livellobase
+    DATI
+      annidata = false
+      modalita = "passo"
+    FINE DATI
+    CODICE
+def genera(dati):
+    return crea_esercizio(dati["annidata"], dati["modalita"])
+FINE CODICE
+  FINE ESERCIZIO
+
+  ESERCIZIO Calcolo con parentesi
+    DESCRIZIONE "Calcola un'espressione che contiene una parentesi con somme e prodotti."
+    LIVELLO livellobase
+    DATI
+      annidata = true
+      modalita = "totale"
+    FINE DATI
+    CODICE
+def genera(dati):
+    return crea_esercizio(dati["annidata"], dati["modalita"])
+FINE CODICE
+  FINE ESERCIZIO
+
+  ESERCIZIO Parentesi e priorità
+    DESCRIZIONE "Svolgi per livelli un'espressione con somme, prodotti e una parentesi."
+    LIVELLO livellobase
+    DATI
+      annidata = true
+      modalita = "livelli"
+    FINE DATI
+    CODICE
+def genera(dati):
+    return crea_esercizio(dati["annidata"], dati["modalita"])
+FINE CODICE
+  FINE ESERCIZIO
+
+  ESERCIZIO Parentesi passo passo
+    DESCRIZIONE "Svolgi un'espressione con parentesi mostrando una sola operazione per passaggio."
+    LIVELLO livellobase
+    DATI
+      annidata = true
+      modalita = "passo"
+    FINE DATI
+    CODICE
+def genera(dati):
+    return crea_esercizio(dati["annidata"], dati["modalita"])
+FINE CODICE
+  FINE ESERCIZIO
+
+FINE LIBRERIA

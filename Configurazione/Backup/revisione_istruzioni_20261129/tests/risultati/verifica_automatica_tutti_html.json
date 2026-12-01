@@ -1,0 +1,83 @@
+{
+  "disciplina_richiesta": "misto",
+  "file": {
+    "C:\\Users\\ghiso\\OneDrive\\Documents\\verifichissimo\\verifichissimo_v8\\Output\\test_collaudo_v8_matematica.html": {
+      "esercizi_verificati": 80,
+      "commenti_caso": 160,
+      "problemi_documento": [],
+      "ok": 80,
+      "errori": 0
+    },
+    "C:\\Users\\ghiso\\OneDrive\\Documents\\verifichissimo\\verifichissimo_v8\\Output\\test_collaudo_v8_fisica.html": {
+      "esercizi_verificati": 150,
+      "commenti_caso": 300,
+      "problemi_documento": [],
+      "ok": 150,
+      "errori": 0
+    },
+    "C:\\Users\\ghiso\\OneDrive\\Documents\\verifichissimo\\verifichissimo_v8\\tests\\risultati\\matematica_sessione_01_seed_20261128.html": {
+      "esercizi_verificati": 80,
+      "commenti_caso": 160,
+      "problemi_documento": [],
+      "ok": 80,
+      "errori": 0
+    },
+    "C:\\Users\\ghiso\\OneDrive\\Documents\\verifichissimo\\verifichissimo_v8\\tests\\risultati\\matematica_sessione_02_seed_88117.html": {
+      "esercizi_verificati": 80,
+      "commenti_caso": 160,
+      "problemi_documento": [],
+      "ok": 80,
+      "errori": 0
+    },
+    "C:\\Users\\ghiso\\OneDrive\\Documents\\verifichissimo\\verifichissimo_v8\\tests\\risultati\\fisica_sessione_01_seed_20261128.html": {
+      "esercizi_verificati": 150,
+      "commenti_caso": 300,
+      "problemi_documento": [],
+      "ok": 150,
+      "errori": 0
+    },
+    "C:\\Users\\ghiso\\OneDrive\\Documents\\verifichissimo\\verifichissimo_v8\\tests\\risultati\\fisica_sessione_02_seed_88117.html": {
+      "esercizi_verificati": 150,
+      "commenti_caso": 300,
+      "problemi_documento": [],
+      "ok": 150,
+      "errori": 0
+    }
+  },
+  "casi_totali": 690,
+  "per_tipologia": {
+    "fis_F01": 30,
+    "fis_F02": 30,
+    "fis_F03": 30,
+    "fis_F04": 30,
+    "fis_F05": 30,
+    "fis_F06": 30,
+    "fis_F07": 30,
+    "fis_F08": 30,
+    "fis_F09": 30,
+    "fis_F10": 30,
+    "fis_F11": 30,
+    "fis_F12": 30,
+    "fis_F13": 30,
+    "fis_F14": 30,
+    "fis_F15": 30,
+    "mat_A": 30,
+    "mat_B": 30,
+    "mat_C": 30,
+    "mat_D": 30,
+    "mat_E": 30,
+    "mat_F": 30,
+    "mat_G": 30,
+    "mat_H": 30
+  },
+  "delta_casi": {
+    "negativo": 6,
+    "nullo": 6,
+    "positivo": 18
+  },
+  "mcm_casi": {},
+  "errori_per_tipologia": {},
+  "errori": 0,
+  "errori_documento": 0,
+  "dettagli": []
+}

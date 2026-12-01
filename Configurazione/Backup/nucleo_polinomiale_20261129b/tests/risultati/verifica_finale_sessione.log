@@ -1,0 +1,45 @@
+VERIFICA FINALE SESSIONE — V8, nucleo polinomiale e collaudo famiglia 8
+Data: 2026-11-29
+Interprete: C:\Users\ghiso\OneDrive\Documents\verifichissimo\verifichissimo_v8\.venv\Scripts\python.exe
+Directory di lavoro: C:\Users\ghiso\OneDrive\Documents\verifichissimo\verifichissimo_v8
+Ambito: solo verifichissimo_v8
+Backup preventivo: Configurazione\Backup\nucleo_polinomiale_20261129
+
+Riproduzione iniziale (diagnostico in C:\Users\ghiso\AppData\Local\Temp\opencode\diagnostico_nucleo_v8.py):
+- scomponi(2x+3) perdeva il coefficiente 2 e ricostruiva x+3/2
+- MCM(2x+3, 3x+2) = x^2+13/6x+1 invece di 6x^2+13x+6
+- fattori((x^2+1)^2) = [(x^4+2x^2+1, 1)] invece di [(x^2+1, 2)]
+- mcd/mcm con zero e parte_primitiva(0) sollevavano ZeroDivisionError
+- ricerca divisori con n**0.5: int(10000000000000000200000000000000001**0.5) = 100000000000000000, isqrt = 100000000000000001
+- punto 8: risultato di M.somma_frazioni() chiamato ma non utilizzato
+
+Correzioni validate:
+- Frazioni\polynomial.py: coefficiente esterno, molteplicità irriducibili, polinomi nulli, isqrt
+- metodi\metodi.py: MCM del coefficiente scalare nei denominatori di somma_frazioni
+- metodi\collaudo_v8_famiglie.py: segni applicati agli addendi, risultato reale verificato ed esposto
+- tests\verifica_nucleo_polinomiale_v8.py: nuovo test indipendente
+
+Suite eseguite (esito finale):
+[OK] tests\verifica_nucleo_polinomiale_v8.py — 54 controlli, 0 errori
+[OK] tests\verifica_mcm_v8.py — 12 casi, HTML e PDF
+[OK] tests\verifica_regressioni_istruzioni.py — 113 controlli
+[OK] tests\verifica_correzioni_v8.py — MathML, confronti, tabella, FBD
+[OK] tests\verifica_metodi_pubblici_v8.py — 54 richieste pubbliche
+[OK] tests\verifica_classificazione_v8.py — 83 casi
+[OK] tests\verifica_studio_segni_v8.py — 18 casi, 619 controlli, HTML e PDF
+[OK] tests\verifica_anteprima_v8.py — 71 controlli
+[OK] tests\verifica_famiglie_v8.py — 1000 esercizi, 0 errori
+[OK] tests\colaudo_famiglie_v8.py — 1000 casi reali, 7331 blocchi MathML, 720 SVG, PDF
+[OK] tests\colaudo_generatore_v8.py — 30000 generazioni, 0 errori, 8,02 s
+[OK] tests\colaudo_completo_v8.py — librerie separate, 1000 casi, NOTAZIONE_V8 OK su 13 documenti
+[OK] python -m unittest discover -s editor_grafico_parametrico\tests — 14 test, 0 fallimenti
+[OK] tests\esegui_testa_libreria_v8.py — tre HTML canonici seed 20261128, quantita 20
+[OK] tests\verifica_indipendente_v8.py — 1160 casi, 0 errori, 0 problemi di documento
+[OK] tests\unifica_pdf_v8.py — 1520 pagine, 3 segnalibri, 10349670 byte
+
+Iniezione di errore (test di affidabilità del punto 8):
+[OK] somma_frazioni sostituita con risultato nullo -> AssertionError rilevata da _costruisci_frazioni
+[OK] risultato esposto ricavato dall'oggetto restituito dal metodo, non dal riferimento indipendente
+[OK] caso deterministico (3x-2)/(9x+36)+(4x-9)/(x-2): numeratore (-320,55,39), denominatore (-72,18,9)
+
+Nota: collaudo_completo_v8.py sovrascrive Output\test_collaudo_v8_matematica.html con quantita 10; per questo i tre HTML canonici e il PDF unito sono stati rigenerati dopo tale suite.

@@ -1,0 +1,100 @@
+"""Costruisce l'unica libreria di collaudo V8 (8 matematiche + 15 fisiche).
+
+Non modifica i generatori: crea soltanto il JSON letto dalla funzione reale
+``Verifichissimo → Testa libreria``. Ogni esercizio ha un solo generatore e
+il codice embedded è un semplice adattatore alla funzione corrispondente.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DESTINAZIONE = ROOT / "Dati" / "Librerie" / "Matematica" / "Numeri casuali" / "collaudo_v8_unica.json"
+
+TIPI = [
+    ("mat_A", "mat_A", "collaudo_v8_matematica", "Espressioni numeriche con frazioni e parentesi"),
+    ("mat_B", "mat_B", "collaudo_v8_matematica", "Frazioni letterali e termini simili"),
+    ("mat_C", "mat_C", "collaudo_v8_matematica", "Equazioni di primo grado con frazioni"),
+    ("mat_D", "mat_D", "collaudo_v8_matematica", "Equazioni razionali e condizioni di esistenza"),
+    ("mat_E", "mat_E", "collaudo_v8_matematica", "Equazioni di secondo grado passo passo"),
+    ("mat_F", "mat_F", "collaudo_v8_matematica", "Disequazioni di primo grado"),
+    ("mat_G", "mat_G", "collaudo_v8_matematica", "Disequazioni di secondo grado"),
+    ("mat_H", "mat_H", "collaudo_v8_matematica", "Disequazioni razionali"),
+] + [
+    (
+        f"fis_F{i:02d}",
+        f"fis_f{i:02d}",
+        "collaudo_v8_fisica",
+        desc,
+    )
+    for i, desc in enumerate(
+        [
+            "Piano orizzontale senza attrito",
+            "Piano orizzontale con attrito dinamico",
+            "Forza inclinata verso l'alto con attrito",
+            "Forza inclinata verso il basso con attrito",
+            "Macchina di Atwood con masse diverse",
+            "Macchina di Atwood con masse uguali",
+            "Tavolo e massa sospesa senza attrito",
+            "Tavolo e massa sospesa con attrito",
+            "Due corpi su piano orizzontale senza attrito",
+            "Due corpi su piano orizzontale con attrito",
+            "Piano inclinato senza attrito",
+            "Piano inclinato con attrito in discesa",
+            "Piano inclinato con attrito in salita",
+            "Ascensore in salita",
+            "Ascensore in discesa",
+        ],
+        start=1,
+    )
+]
+
+
+def main() -> None:
+    esercizi = []
+    for indice, (tipo, funzione, modulo, descrizione) in enumerate(TIPI, start=1):
+        codice = (
+            f"from metodi.{modulo} import {funzione}\n\n"
+            f"def es{indice}():\n"
+            f"    return {funzione}()\n"
+        )
+        esercizi.append(
+            {
+                "id": f"collaudo_v8_unica.livellobase.es{indice}",
+                "name": f"{tipo}: {descrizione}",
+                "level": "livellobase",
+                "description": f"Collaudo V8 - {tipo}: {descrizione}. Dati casuali a ogni generazione.",
+                "parameters": [],
+                "fields": [],
+                "source": {
+                    "file": "Dati/Librerie/Matematica/Numeri casuali/collaudo_v8_unica.json",
+                    "symbol": f"es{indice}",
+                },
+                "generator": {
+                    "language": "python",
+                    "entry_point": f"es{indice}",
+                    "code": codice,
+                    "dependencies": [{"module": "metodi"}],
+                },
+            }
+        )
+    libreria = {
+        "schema_version": "1.0",
+        "library": {
+            "id": "collaudo_v8_unica",
+            "name": "collaudo_v8_unica",
+            "description": "Libreria unica di collaudo V8: 8 tipologie matematiche e 15 fisiche, un generatore ciascuna.",
+        },
+        "exercises": esercizi,
+    }
+    DESTINAZIONE.parent.mkdir(parents=True, exist_ok=True)
+    DESTINAZIONE.write_text(
+        json.dumps(libreria, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"{DESTINAZIONE}: {len(esercizi)} esercizi")
+
+
+if __name__ == "__main__":
+    main()

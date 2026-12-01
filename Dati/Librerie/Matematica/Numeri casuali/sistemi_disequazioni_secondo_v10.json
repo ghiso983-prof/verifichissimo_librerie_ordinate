@@ -1,0 +1,11 @@
+{
+  "schema_version":"1.0",
+  "library":{"id":"sistemi_disequazioni_secondo_v10","name":"Sistemi di disequazioni di secondo grado","description":"Sistemi con disequazioni quadratiche e intersezioni di intervalli."},
+  "exercises":[
+    {
+      "id":"sistemi_disequazioni_secondo_v10.livello1.es1","name":"Parabola positiva","level":"livello1","description":"Interseca una disequazione quadratica con una lineare.",
+      "parameters":[],"fields":[],"source":{"file":"Dati/Librerie/Matematica/Numeri casuali/sistemi_disequazioni_secondo_v10.json","symbol":"livello1.es1"},
+      "generator":{"language":"python","entry_point":"livello1.es1","dependencies":[{"module":"random"}],"code":"import random\nclass livello1:\n @staticmethod\n def es1():\n  rng=random.Random(); r=rng.randint(1,4); s=rng.randint(r+1,r+5)\n  testo=f'Sistema: (x-{r})(x-{s})<=0; x>=0'\n  return [testo,f'<p>La prima soluzione e [{r}; {s}]; con x>=0 resta [{r}; {s}]</p>',f'[{r}; {s}]']"}
+    }
+  ]
+}

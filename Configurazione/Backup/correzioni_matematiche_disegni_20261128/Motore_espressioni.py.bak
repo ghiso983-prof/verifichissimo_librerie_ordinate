@@ -1,0 +1,183 @@
+﻿"""Classe generale ``espressioni`` del motore simbolico V7.
+
+Rappresenta espressioni matematiche arbitrarie con un AST ricorsivo e
+fornisce le quattro categorie di trasformazioni con granularità configurabile.
+L'istanza originale non viene mai modificata dalle trasformazioni.
+"""
+
+from __future__ import annotations
+
+from fractions import Fraction
+from typing import Any, Iterable
+
+from . import mathml as mml
+from .nodi import (
+    DefinizioneFunzione, Funzione, Variabile, chiave, contiene_variabile,
+    sostituisci_variabile, testo, valore_esatto,
+)
+from .parser import parse
+from .trasformazioni import (
+    CATEGORIE, Granularita, Passaggio, esegui_un_passaggio, trova_semplificazioni,
+)
+
+
+class espressioni:
+    """Espressione matematica strutturata, indipendente dalla presentazione."""
+
+    def __init__(self, espressione: Any, *, condizioni: Iterable[str] = (),
+                 definizioni: dict[str, DefinizioneFunzione] | None = None):
+        if isinstance(espressione, espressioni):
+            self.radice = espressione.radice
+            self.testo_originale = espressione.testo_originale
+            self.condizioni = tuple(espressione.condizioni)
+            self.definizioni = dict(espressione.definizioni)
+            return
+        if isinstance(espressione, str):
+            self.radice = parse(espressione)
+            self.testo_originale = espressione
+        else:
+            self.radice = espressione
+            self.testo_originale = testo(espressione)
+        self.condizioni = tuple(condizioni)
+        self.definizioni = dict(definizioni or {})
+
+    @classmethod
+    def da_nodo(cls, nodo: Any, *, condizioni: Iterable[str] = (),
+                definizioni: dict[str, DefinizioneFunzione] | None = None) -> "espressioni":
+        return cls(nodo, condizioni=condizioni, definizioni=definizioni)
+
+    @classmethod
+    def da_frazione(cls, valore: Any) -> "espressioni":
+        from .compatibilita import da_frac
+        frazione = da_frac(valore)
+        from .nodi import Numero
+        return cls(Numero(frazione))
+
+    def clone(self) -> "espressioni":
+        return espressioni(self)
+
+    @property
+    def chiave_strutturale(self) -> tuple:
+        return chiave(self.radice)
+
+    def __str__(self) -> str:
+        return testo(self.radice)
+
+    def __repr__(self) -> str:
+        return f"espressioni({self.testo_originale!r}) -> {testo(self.radice)!r}"
+
+    def __eq__(self, altro: Any) -> bool:
+        if isinstance(altro, espressioni):
+            return chiave(self.radice) == chiave(altro.radice)
+        if isinstance(altro, str):
+            return testo(self.radice) == altro
+        return NotImplemented
+
+    # ------------------------------------------------------------------
+    # API richieste
+    # ------------------------------------------------------------------
+
+    def trova_semplificazioni(self, categorie: tuple[str, ...] | None = None) -> list[dict[str, Any]]:
+        return trova_semplificazioni(self.radice, categorie or CATEGORIE)
+
+    def esegui_passaggio(self, granularita: Granularita | None = None,
+                         categorie: tuple[str, ...] | None = None) -> Passaggio | None:
+        """Esegue una o più trasformazioni e restituisce il passaggio.
+
+        ``self`` resta invariato: il nuovo stato è in ``passaggio.dopo``.
+        """
+        passaggio = esegui_un_passaggio(
+            self.radice, granularita or Granularita.uno(), categorie, self.condizioni,
+        )
+        return passaggio
+
+    def semplifica_passaggi(self, granularita: Granularita | None = None,
+                            categorie: tuple[str, ...] | None = None,
+                            massimo_passaggi: int = 200) -> list[Passaggio]:
+        """Restituisce la sequenza degli stati intermedi secondo la granularità."""
+        granularita = granularita or Granularita.uno()
+        passaggi: list[Passaggio] = []
+        corrente = self.radice
+        for _ in range(massimo_passaggi):
+            passaggio = esegui_un_passaggio(
+                corrente, granularita, categorie, self.condizioni,
+            )
+            if passaggio is None:
+                break
+            passaggio.indice = len(passaggi) + 1
+            passaggi.append(passaggio)
+            corrente = passaggio.dopo
+        return passaggi
+
+    def semplifica_completa(self, categorie: tuple[str, ...] | None = None) -> "espressioni":
+        """Porta l'espressione al risultato finale in un unico passaggio logico."""
+        categorie = tuple(categorie) if categorie else CATEGORIE
+        passaggi = self.semplifica_passaggi(Granularita.tutto(categorie), categorie)
+        if not passaggi:
+            return self.clone()
+        return espressioni(passaggi[-1].dopo, condizioni=self.condizioni,
+                           definizioni=self.definizioni)
+
+    def risultato(self) -> Fraction | Any:
+        """Valore esatto se l'espressione è numerica, altrimenti l'AST finale."""
+        finale = self.semplifica_completa()
+        try:
+            return valore_esatto(finale.radice)
+        except (ValueError, ZeroDivisionError, OverflowError):
+            return finale.radice
+
+    def valore_esatto(self) -> Fraction:
+        return valore_esatto(self.radice)
+
+    def a_mathml(self) -> str:
+        return mml.mathml(self.radice)
+
+    # ------------------------------------------------------------------
+    # Funzioni definite dall'utente
+    # ------------------------------------------------------------------
+
+    def definisci_funzione(self, nome: str, parametro: str, espressione: Any) -> None:
+        """Registra una definizione; non la applica automaticamente."""
+        corpo = espressione if not isinstance(espressione, str) else parse(espressione)
+        self.definizioni[nome] = DefinizioneFunzione(nome, parametro, corpo)
+
+    def applica_funzione(self, nome: str, argomento: Any) -> "espressioni":
+        """Applica una definizione a un argomento, senza espanderla."""
+        definizione = self.definizioni.get(nome)
+        if definizione is None:
+            raise KeyError(f"Funzione non definita: {nome}")
+        argomento_nodo = parse(argomento) if isinstance(argomento, str) else argomento
+        corpo = sostituisci_variabile(definizione.espressione, definizione.parametro, argomento_nodo)
+        return espressioni(corpo, condizioni=self.condizioni, definizioni=self.definizioni)
+
+    def espandi_funzioni(self, profondita_massima: int = 20) -> "espressioni":
+        """Sostituisce le applicazioni con le definizioni, su richiesta."""
+        def espandi(nodo: Any, livello: int) -> Any:
+            if livello > profondita_massima:
+                return nodo
+            if isinstance(nodo, Funzione) and nodo.nome in self.definizioni:
+                definizione = self.definizioni[nodo.nome]
+                argomento = nodo.argomenti[0] if nodo.argomenti else Variabile(definizione.parametro)
+                corpo = sostituisci_variabile(definizione.espressione, definizione.parametro, argomento)
+                return espandi(corpo, livello + 1)
+            from .nodi import figli
+            figli_nodo = figli(nodo)
+            if not figli_nodo:
+                return nodo
+            nuovi = tuple(espandi(f, livello) for f in figli_nodo)
+            from .nodi import Gruppo, Operazione, Radice
+            if isinstance(nodo, Funzione):
+                return Funzione(nodo.nome, nuovi)
+            if isinstance(nodo, Operazione):
+                return Operazione(nodo.operatore, nuovi, nodo.unario)
+            if isinstance(nodo, Gruppo):
+                return Gruppo(nuovi[0], nodo.esplicito)
+            if isinstance(nodo, Radice):
+                return Radice(nuovi[0], nuovi[1])
+            return nodo
+
+        return espressioni(espandi(self.radice, 0), condizioni=self.condizioni,
+                           definizioni=self.definizioni)
+
+    def contiene_variabile(self, nome: str) -> bool:
+        return contiene_variabile(self.radice, nome)

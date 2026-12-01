@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0",
+  "library": {
+    "id": "somme_prodotti_interi",
+    "name": "Somme e prodotti di interi",
+    "description": "Espressioni numeriche con somme, prodotti e parentesi, con calcolo e svolgimento."
+  },
+  "methods": {
+    "language": "python",
+    "dependencies": [
+      {"module": "random"},
+      {"module": "html"}
+    ],
+    "code": "import random\nimport html\n\n# =====================================================\n# COSTRUTTORI GENERALI MATHML\n# =====================================================\n\ndef tag(nome, contenuto='', **attributi):\n    attributi_html = ''.join(\n        f' {chiave.replace(\"_\", \"-\")}=\"{html.escape(str(valore), quote=True)}\"'\n        for chiave, valore in attributi.items()\n        if valore is not None\n    )\n    return f'<{nome}{attributi_html}>{contenuto}</{nome}>'\n\n\ndef testo(contenuto):\n    return html.escape(str(contenuto))\n\n\ndef gruppo(*elementi):\n    return tag('mrow', ''.join(str(x) for x in elementi))\n\n\ndef math(*elementi):\n    return tag('math', gruppo(*elementi), xmlns='http://www.w3.org/1998/Math/MathML', display='inline')\n\n\ndef numero(valore):\n    return tag('mn', testo(valore))\n\n\ndef operatore(valore, **attributi):\n    return tag('mo', testo(valore), **attributi)\n\n\ndef identificatore(valore):\n    return tag('mi', testo(valore))\n\n\ndef parentesi(contenuto):\n    return gruppo(operatore('(', stretchy='true'), contenuto, operatore(')', stretchy='true'))\n\n\ndef frazione(numeratore, denominatore):\n    return tag('mfrac', gruppo(numeratore) + gruppo(denominatore))\n\n\ndef apice(base, esponente):\n    return tag('msup', gruppo(base) + gruppo(esponente))\n\n\ndef pedice(base, indice):\n    return tag('msub', gruppo(base) + gruppo(indice))\n\n\ndef radice(contenuto):\n    return tag('msqrt', gruppo(contenuto))\n\n\ndef riga(contenuto):\n    return '<p>' + str(contenuto) + '</p>'\n\n\n# =====================================================\n# RAPPRESENTAZIONE DELLE OPERAZIONI\n# =====================================================\n\ndef prodotto(a, b):\n    primo = parentesi(numero(a)) if a < 0 else numero(a)\n    secondo = parentesi(numero(b)) if b < 0 else numero(b)\n    return gruppo(primo, operatore('·'), secondo)\n\n\ndef valore_elemento(elemento):\n    tipo = elemento['tipo']\n    if tipo == 'numero':\n        return elemento['valore']\n    if tipo == 'prodotto':\n        a, b = elemento['fattori']\n        return a * b\n    if tipo == 'gruppo':\n        return calcolo_totale(elemento['elementi'])\n    raise ValueError('Tipo di elemento sconosciuto: ' + str(tipo))\n\n\ndef mostra_prodotto_positivo(elemento):\n    a, b = elemento['fattori']\n    return prodotto(abs(a), abs(b))\n\n\ndef mostra_elemento(elemento):\n    tipo = elemento['tipo']\n    if tipo == 'numero':\n        return numero(abs(elemento['valore']))\n    if tipo == 'prodotto':\n        return mostra_prodotto_positivo(elemento)\n    if tipo == 'gruppo':\n        return parentesi(somma(elemento['elementi']))\n    raise ValueError('Elemento sconosciuto: ' + str(tipo))\n\n\ndef somma(elementi):\n    parti = []\n    for i, elemento in enumerate(elementi):\n        valore = valore_elemento(elemento)\n        rappresentazione = mostra_elemento(elemento)\n        if i == 0:\n            if valore < 0:\n                parti.extend([operatore('−'), rappresentazione])\n            else:\n                parti.append(rappresentazione)\n        elif valore < 0:\n            parti.extend([operatore('−'), rappresentazione])\n        else:\n            parti.extend([operatore('+'), rappresentazione])\n    return gruppo(*parti)\n\n\ndef mostra_espressione(vettore):\n    return math(somma(vettore))\n\n\n# =====================================================\n# GENERAZIONE\n# =====================================================\n\ndef genera_espressione(rmin=-20, rmax=20, nmin=-10, nmax=10, numero_numeri=4, numeri_moltiplicati=1, risultato=None):\n    if rmin > rmax or nmin > nmax:\n        raise ValueError('Intervalli non validi')\n    if numero_numeri < 2 or not 0 <= numeri_moltiplicati < numero_numeri:\n        raise ValueError('Numero di termini o prodotti non valido')\n\n    for _ in range(10000):\n        target = random.randint(rmin, rmax) if risultato is None else risultato\n        elementi = []\n        totale = 0\n\n        for _ in range(numeri_moltiplicati):\n            a = random.randint(nmin, nmax)\n            b = random.randint(nmin, nmax)\n            elementi.append({'tipo': 'prodotto', 'fattori': [a, b]})\n            totale += a * b\n\n        for _ in range(numero_numeri - numeri_moltiplicati - 1):\n            n = random.randint(nmin, nmax)\n            elementi.append({'tipo': 'numero', 'valore': n})\n            totale += n\n\n        mancante = target - totale\n        if nmin <= mancante <= nmax:\n            elementi.append({'tipo': 'numero', 'valore': mancante})\n            random.shuffle(elementi)\n            return elementi\n\n        if risultato is not None:\n            raise ValueError('Il risultato richiesto non è ottenibile con i parametri indicati')\n\n    raise ValueError('Non trovata una combinazione valida dopo 10000 tentativi')\n\n\ndef genera_annidata():\n    for _ in range(1000):\n        esterna = genera_espressione()\n        indici = [i for i, x in enumerate(esterna) if x['tipo'] == 'numero']\n        if not indici:\n            continue\n        indice = random.choice(indici)\n        target = esterna[indice]['valore']\n        try:\n            interna = genera_espressione(numero_numeri=3, numeri_moltiplicati=1, risultato=target)\n            esterna[indice] = {'tipo': 'gruppo', 'elementi': interna}\n            return esterna\n        except ValueError:\n            continue\n    raise ValueError('Impossibile generare una espressione annidata valida')\n\n\n# =====================================================\n# CALCOLO\n# =====================================================\n\ndef calcolo_totale(vettore):\n    return sum(valore_elemento(elemento) for elemento in vettore)\n\n\ndef copia_elemento(elemento):\n    if elemento['tipo'] == 'gruppo':\n        return {'tipo': 'gruppo', 'elementi': [copia_elemento(x) for x in elemento['elementi']]}\n    if elemento['tipo'] == 'prodotto':\n        return {'tipo': 'prodotto', 'fattori': list(elemento['fattori'])}\n    return dict(elemento)\n\n\n# =====================================================\n# UN PASSAGGIO ALLA VOLTA\n# =====================================================\n\ndef svolgimento_passo_passo(vettore):\n    nuovo = [copia_elemento(x) for x in vettore]\n\n    # Prima si entra nel primo gruppo ancora da svolgere.\n    for i, elemento in enumerate(nuovo):\n        if elemento['tipo'] == 'gruppo':\n            interno = svolgimento_passo_passo(elemento['elementi'])\n            if len(interno) == 1 and interno[0]['tipo'] == 'numero':\n                nuovo[i] = interno[0]\n            else:\n                nuovo[i] = {'tipo': 'gruppo', 'elementi': interno}\n            return nuovo\n\n    # Poi si svolge il primo prodotto.\n    for i, elemento in enumerate(nuovo):\n        if elemento['tipo'] == 'prodotto':\n            nuovo[i] = {'tipo': 'numero', 'valore': valore_elemento(elemento)}\n            return nuovo\n\n    # Infine si sommano due termini per volta.\n    if len(nuovo) > 1:\n        a = valore_elemento(nuovo.pop(0))\n        b = valore_elemento(nuovo.pop(0))\n        nuovo.insert(0, {'tipo': 'numero', 'valore': a + b})\n    return nuovo\n\n\n# =====================================================\n# TUTTE LE OPERAZIONI DELLO STESSO LIVELLO\n# =====================================================\n\ndef svolgimento_stesso_livello(vettore):\n    # Si elaborano prima tutti i gruppi interni.\n    if any(x['tipo'] == 'gruppo' for x in vettore):\n        nuovo = []\n        for elemento in vettore:\n            if elemento['tipo'] == 'gruppo':\n                interno = svolgimento_stesso_livello(elemento['elementi'])\n                if len(interno) == 1 and interno[0]['tipo'] == 'numero':\n                    nuovo.append(interno[0])\n                else:\n                    nuovo.append({'tipo': 'gruppo', 'elementi': interno})\n            else:\n                nuovo.append(copia_elemento(elemento))\n        return nuovo\n\n    # Si svolgono tutti i prodotti.\n    if any(x['tipo'] == 'prodotto' for x in vettore):\n        return [\n            {'tipo': 'numero', 'valore': valore_elemento(x)}\n            if x['tipo'] == 'prodotto' else copia_elemento(x)\n            for x in vettore\n        ]\n\n    # Si svolgono tutte le somme.\n    return [{'tipo': 'numero', 'valore': calcolo_totale(vettore)}]\n\n\n# =====================================================\n# SOLUZIONE\n# =====================================================\n\ndef html_passaggi(vettore, modalita):\n    corrente = [copia_elemento(x) for x in vettore]\n    passaggi = [riga(mostra_espressione(corrente))]\n\n    for _ in range(100):\n        if len(corrente) == 1 and corrente[0]['tipo'] == 'numero':\n            break\n        precedente = corrente\n        if modalita == 'livelli':\n            corrente = svolgimento_stesso_livello(corrente)\n        else:\n            corrente = svolgimento_passo_passo(corrente)\n        if corrente == precedente:\n            raise RuntimeError('Svolgimento bloccato: nessun nuovo passaggio')\n        passaggi.append(riga(mostra_espressione(corrente)))\n\n    if not (len(corrente) == 1 and corrente[0]['tipo'] == 'numero'):\n        raise RuntimeError('Numero massimo di passaggi superato')\n    return ''.join(passaggi)\n\n\ndef crea_esercizio(annidata=False, modalita='totale'):\n    vettore = genera_annidata() if annidata else genera_espressione()\n    testo_esercizio = 'Calcola: ' + mostra_espressione(vettore)\n    risultato = calcolo_totale(vettore)\n\n    if modalita == 'totale':\n        soluzione = riga(math(identificatore('Risultato'), operatore('='), numero(risultato)))\n    else:\n        soluzione = html_passaggi(vettore, modalita)\n        soluzione += riga(math(identificatore('Risultato'), operatore('='), numero(risultato)))\n\n    return [testo_esercizio, soluzione, str(risultato)]"
+  },
+  "exercises": [
+    {
+      "id": "somme_prodotti_interi.livellobase.es1",
+      "name": "Somme e prodotti: calcolo",
+      "level": "livellobase",
+      "description": "Calcola un'espressione con somme e prodotti di numeri interi.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/somme_prodotti_interi.json",
+        "symbol": "livellobase.es1"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "livellobase.es1",
+        "dependencies": [],
+        "code": "class livellobase:\n @staticmethod\n def es1():\n  return crea_esercizio(False, 'totale')"
+      }
+    },
+    {
+      "id": "somme_prodotti_interi.livellobase.es2",
+      "name": "Somme e prodotti: livelli",
+      "level": "livellobase",
+      "description": "Svolgi prima i prodotti e poi le somme.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/somme_prodotti_interi.json",
+        "symbol": "livellobase.es2"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "livellobase.es2",
+        "dependencies": [],
+        "code": "class livellobase:\n @staticmethod\n def es2():\n  return crea_esercizio(False, 'livelli')"
+      }
+    },
+    {
+      "id": "somme_prodotti_interi.livellobase.es3",
+      "name": "Somme e prodotti: passaggi",
+      "level": "livellobase",
+      "description": "Svolgi l'espressione mostrando un'operazione alla volta.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/somme_prodotti_interi.json",
+        "symbol": "livellobase.es3"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "livellobase.es3",
+        "dependencies": [],
+        "code": "class livellobase:\n @staticmethod\n def es3():\n  return crea_esercizio(False, 'passo')"
+      }
+    },
+    {
+      "id": "somme_prodotti_interi.livellobase.es4",
+      "name": "Espressioni annidate: calcolo",
+      "level": "livellobase",
+      "description": "Calcola un'espressione contenente una parentesi con somme e prodotti.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/somme_prodotti_interi.json",
+        "symbol": "livellobase.es4"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "livellobase.es4",
+        "dependencies": [],
+        "code": "class livellobase:\n @staticmethod\n def es4():\n  return crea_esercizio(True, 'totale')"
+      }
+    },
+    {
+      "id": "somme_prodotti_interi.livellobase.es5",
+      "name": "Espressioni annidate: livelli",
+      "level": "livellobase",
+      "description": "Svolgi prima i prodotti e poi le somme, anche all'interno delle parentesi.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/somme_prodotti_interi.json",
+        "symbol": "livellobase.es5"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "livellobase.es5",
+        "dependencies": [],
+        "code": "class livellobase:\n @staticmethod\n def es5():\n  return crea_esercizio(True, 'livelli')"
+      }
+    },
+    {
+      "id": "somme_prodotti_interi.livellobase.es6",
+      "name": "Espressioni annidate: passaggi",
+      "level": "livellobase",
+      "description": "Svolgi l'espressione annidata mostrando un'operazione alla volta.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/somme_prodotti_interi.json",
+        "symbol": "livellobase.es6"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "livellobase.es6",
+        "dependencies": [],
+        "code": "class livellobase:\n @staticmethod\n def es6():\n  return crea_esercizio(True, 'passo')"
+      }
+    }
+  ]
+}

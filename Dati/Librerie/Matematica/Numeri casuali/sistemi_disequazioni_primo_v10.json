@@ -1,0 +1,16 @@
+{
+  "schema_version":"1.0",
+  "library":{"id":"sistemi_disequazioni_primo_v10","name":"Sistemi di disequazioni di primo grado","description":"Intersezioni di disequazioni lineari con estremi aperti e chiusi."},
+  "exercises":[
+    {
+      "id":"sistemi_disequazioni_primo_v10.livello1.es1","name":"Intervallo limitato","level":"livello1","description":"Risolve due disequazioni e rappresenta l'intervallo intersezione.",
+      "parameters":[],"fields":[],"source":{"file":"Dati/Librerie/Matematica/Numeri casuali/sistemi_disequazioni_primo_v10.json","symbol":"livello1.es1"},
+      "generator":{"language":"python","entry_point":"livello1.es1","dependencies":[{"module":"random"}],"code":"import random\nclass livello1:\n @staticmethod\n def es1():\n  rng=random.Random(); a=rng.randint(-8,-1); b=rng.randint(1,8)\n  testo=f'Sistema: x<{b}; x>{a}'\n  return [testo,f'<p>x>{a} e x<{b}; intersezione ({a}; {b})</p>',f'({a}; {b})']"}
+    },
+    {
+      "id":"sistemi_disequazioni_primo_v10.livello2.es1","name":"Sistema vuoto","level":"livello2","description":"Riconosci un sistema di disequazioni incompatibili.",
+      "parameters":[],"fields":[],"source":{"file":"Dati/Librerie/Matematica/Numeri casuali/sistemi_disequazioni_primo_v10.json","symbol":"livello2.es1"},
+      "generator":{"language":"python","entry_point":"livello2.es1","dependencies":[],"code":"class livello2:\n @staticmethod\n def es1():\n  testo='Sistema: x<2; x>=5'\n  return [testo,'<p>x<2 e x>=5 non hanno elementi comuni: insieme vuoto.</p>','insieme vuoto']"}
+    }
+  ]
+}

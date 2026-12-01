@@ -1,0 +1,274 @@
+{
+  "schema_version": "1.0",
+  "library": {
+    "id": "disequazioni",
+    "name": "disequazioni",
+    "description": "Generatori degli esercizi sulle disequazioni esponenziali e logaritmiche."
+  },
+  "exercises": [
+    {
+      "id": "disequazioni.livello1.es1",
+      "name": "Logaritmo lineare base 2",
+      "level": "livello1",
+      "description": "Risoluzione di una disequazione logaritmica in base 2 con argomento lineare a coefficienti frazionari.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/disequazioni.py",
+        "symbol": "livello1.es1"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "livello1.es1",
+        "code": "\"\"\"Generatori degli esercizi sulle disequazioni esponenziali e logaritmiche.\"\"\"\n\nimport random\n\nimport metodi as m\n\n\n# ===========================================================================\n# LIVELLO BASE\n# ===========================================================================\nclass livellobase:\n    \"\"\"Livello Base: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\nlivello_base = livellobase\n\n\n# ===========================================================================\n# LIVELLO 1\n# ===========================================================================\nclass livello1:\n    \"\"\"Livello 1: contiene gli esercizi della libreria.\"\"\"\n\n    def es1():\n            ix=m.frac(random.randint(2,5),1)\n            n=m.frac(random.randint(2,6),1)*ix\n            cc=m.frac(random.randint(1,4),1)\n            if random.randint(0,1)==0:\n                    ix=ix*m.frac(-1,1)\n            if random.randint(0,1)==0:\n                    n=n*m.frac(-1,1)\n            r=m.mat(m.riga(m.logb(\"2\",m.smono1(ix,\"x\",1)+m.smono(n,\"x\",0))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es7():\n            a=random.randint(3,6)\n            aa=m.frac(a,1)\n            if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n            b=random.randint(2,5)\n            bb=aa*m.frac(b,1)\n            if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n            cc=m.frac(2**random.randint(0,5),1)\n            r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",1)+m.smono(bb,\"\",0))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es2():\n            aa=m.frac(1,1)\n            cc=m.frac(2**random.randint(1,4),1)\n            if random.randint(0,1)==0:\n                    b=random.randint(2,9)\n                    bb=m.frac(-1*b*b,1)\n                    if random.randint(0,1)==1:\n                            aa=aa*m.frac(-1,1)\n                            bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"\",0))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            else:\n                    bb=m.frac(random.randint(2,9),1)\n                    if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n                    if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",1))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            return[r,risp]\n\n    def es3():\n            aa=m.frac(1,1)\n            b=random.randint(2,9)\n            c=random.randint(0,4)\n            bb=m.frac(-1*(b*b+c),1)\n            cc=m.frac(2**c,1)\n            if random.randint(0,1)==1:\n                    aa=aa*m.frac(-1,1)\n                    bb=bb*m.frac(-1,1)\n            r=m.mat(m.riga(m.potenza(m.mi(\"2\"),m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",0)))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es4():\n            aa=m.frac(1,1)\n            cc=m.frac(random.randint(1,4),1)\n            if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n            if random.randint(0,1)==0:\n                    b=random.randint(2,9)\n                    bb=m.frac(b,1)\n                    if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.logb(\"2\",m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",1))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            else:\n                    b=random.randint(2,9)\n                    bb=m.frac(b*b,1)\n                    b1=m.frac(b,1)\n                    b2=m.frac(-b,1)\n                    bb=m.frac(-1,1)*bb*aa\n                    r=m.mat(m.riga(m.logb(\"2\",m.smono1(aa,\"x\",2)+m.smono(bb,\"\",0))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            return[r,risp]\n\n    def es5():\n            n1=2*random.randint(1,6)\n            n2=n1-1\n            cc=m.frac(-1*random.randint(2,4),1)\n            r=m.mat(m.riga(m.logb(\"2\",m.smono1(m.frac(1,1),\"x\",n1))+m.mo(\"-\")+m.logb(\"2\",m.smono1(m.frac(1,1),\"x\",n2))+m.mn(m.smono1(cc,\"\",0))+m.mo(m.op())+m.mn(\"0\")))\n            risp=\"\"\n            return[r,risp]\n\n\n# ===========================================================================\n# LIVELLO 2\n# ===========================================================================\nclass livello2:\n    \"\"\"Livello 2: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\n# ===========================================================================\n# LIVELLO 3\n# ===========================================================================\nclass livello3:\n    \"\"\"Livello 3: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\n# Alias a livello di modulo per compatibilità retroattiva\nes1 = livello1.es1\nes7 = livello1.es7\nes2 = livello1.es2\nes3 = livello1.es3\nes4 = livello1.es4\nes5 = livello1.es5\n\nLIVELLI = {\n    \"base\": livellobase,\n    0: livellobase,\n    1: livello1,\n    2: livello2,\n    3: livello3,\n}\n",
+        "dependencies": [
+          {
+            "module": "metodi",
+            "symbols": [
+              "frac",
+              "logb",
+              "mat",
+              "mi",
+              "mn",
+              "mo",
+              "op",
+              "potenza",
+              "radiceq",
+              "riga",
+              "smono",
+              "smono1"
+            ]
+          },
+          {
+            "module": "random",
+            "symbols": [
+              "randint"
+            ]
+          }
+        ],
+        "helpers": [],
+        "uses_global_random": true
+      }
+    },
+    {
+      "id": "disequazioni.livello1.es2",
+      "name": "Esponenziale radice quadratica",
+      "level": "livello1",
+      "description": "Disequazione esponenziale in base 2 con esponente dato dalla radice quadrata di un polinomio di secondo grado con segni casuali.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/disequazioni.py",
+        "symbol": "livello1.es2"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "livello1.es2",
+        "code": "\"\"\"Generatori degli esercizi sulle disequazioni esponenziali e logaritmiche.\"\"\"\n\nimport random\n\nimport metodi as m\n\n\n# ===========================================================================\n# LIVELLO BASE\n# ===========================================================================\nclass livellobase:\n    \"\"\"Livello Base: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\nlivello_base = livellobase\n\n\n# ===========================================================================\n# LIVELLO 1\n# ===========================================================================\nclass livello1:\n    \"\"\"Livello 1: contiene gli esercizi della libreria.\"\"\"\n\n    def es1():\n            ix=m.frac(random.randint(2,5),1)\n            n=m.frac(random.randint(2,6),1)*ix\n            cc=m.frac(random.randint(1,4),1)\n            if random.randint(0,1)==0:\n                    ix=ix*m.frac(-1,1)\n            if random.randint(0,1)==0:\n                    n=n*m.frac(-1,1)\n            r=m.mat(m.riga(m.logb(\"2\",m.smono1(ix,\"x\",1)+m.smono(n,\"x\",0))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es7():\n            a=random.randint(3,6)\n            aa=m.frac(a,1)\n            if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n            b=random.randint(2,5)\n            bb=aa*m.frac(b,1)\n            if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n            cc=m.frac(2**random.randint(0,5),1)\n            r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",1)+m.smono(bb,\"\",0))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es2():\n            aa=m.frac(1,1)\n            cc=m.frac(2**random.randint(1,4),1)\n            if random.randint(0,1)==0:\n                    b=random.randint(2,9)\n                    bb=m.frac(-1*b*b,1)\n                    if random.randint(0,1)==1:\n                            aa=aa*m.frac(-1,1)\n                            bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"\",0))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            else:\n                    bb=m.frac(random.randint(2,9),1)\n                    if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n                    if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",1))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            return[r,risp]\n\n    def es3():\n            aa=m.frac(1,1)\n            b=random.randint(2,9)\n            c=random.randint(0,4)\n            bb=m.frac(-1*(b*b+c),1)\n            cc=m.frac(2**c,1)\n            if random.randint(0,1)==1:\n                    aa=aa*m.frac(-1,1)\n                    bb=bb*m.frac(-1,1)\n            r=m.mat(m.riga(m.potenza(m.mi(\"2\"),m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",0)))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es4():\n            aa=m.frac(1,1)\n            cc=m.frac(random.randint(1,4),1)\n            if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n            if random.randint(0,1)==0:\n                    b=random.randint(2,9)\n                    bb=m.frac(b,1)\n                    if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.logb(\"2\",m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",1))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            else:\n                    b=random.randint(2,9)\n                    bb=m.frac(b*b,1)\n                    b1=m.frac(b,1)\n                    b2=m.frac(-b,1)\n                    bb=m.frac(-1,1)*bb*aa\n                    r=m.mat(m.riga(m.logb(\"2\",m.smono1(aa,\"x\",2)+m.smono(bb,\"\",0))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            return[r,risp]\n\n    def es5():\n            n1=2*random.randint(1,6)\n            n2=n1-1\n            cc=m.frac(-1*random.randint(2,4),1)\n            r=m.mat(m.riga(m.logb(\"2\",m.smono1(m.frac(1,1),\"x\",n1))+m.mo(\"-\")+m.logb(\"2\",m.smono1(m.frac(1,1),\"x\",n2))+m.mn(m.smono1(cc,\"\",0))+m.mo(m.op())+m.mn(\"0\")))\n            risp=\"\"\n            return[r,risp]\n\n\n# ===========================================================================\n# LIVELLO 2\n# ===========================================================================\nclass livello2:\n    \"\"\"Livello 2: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\n# ===========================================================================\n# LIVELLO 3\n# ===========================================================================\nclass livello3:\n    \"\"\"Livello 3: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\n# Alias a livello di modulo per compatibilità retroattiva\nes1 = livello1.es1\nes7 = livello1.es7\nes2 = livello1.es2\nes3 = livello1.es3\nes4 = livello1.es4\nes5 = livello1.es5\n\nLIVELLI = {\n    \"base\": livellobase,\n    0: livellobase,\n    1: livello1,\n    2: livello2,\n    3: livello3,\n}\n",
+        "dependencies": [
+          {
+            "module": "metodi",
+            "symbols": [
+              "frac",
+              "logb",
+              "mat",
+              "mi",
+              "mn",
+              "mo",
+              "op",
+              "potenza",
+              "radiceq",
+              "riga",
+              "smono",
+              "smono1"
+            ]
+          },
+          {
+            "module": "random",
+            "symbols": [
+              "randint"
+            ]
+          }
+        ],
+        "helpers": [],
+        "uses_global_random": true
+      }
+    },
+    {
+      "id": "disequazioni.livello1.es3",
+      "name": "Esponenziale quadratico potenza due",
+      "level": "livello1",
+      "description": "Disequazione esponenziale in base 2 con esponente quadratico e secondo membro costituito da una potenza di 2.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/disequazioni.py",
+        "symbol": "livello1.es3"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "livello1.es3",
+        "code": "\"\"\"Generatori degli esercizi sulle disequazioni esponenziali e logaritmiche.\"\"\"\n\nimport random\n\nimport metodi as m\n\n\n# ===========================================================================\n# LIVELLO BASE\n# ===========================================================================\nclass livellobase:\n    \"\"\"Livello Base: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\nlivello_base = livellobase\n\n\n# ===========================================================================\n# LIVELLO 1\n# ===========================================================================\nclass livello1:\n    \"\"\"Livello 1: contiene gli esercizi della libreria.\"\"\"\n\n    def es1():\n            ix=m.frac(random.randint(2,5),1)\n            n=m.frac(random.randint(2,6),1)*ix\n            cc=m.frac(random.randint(1,4),1)\n            if random.randint(0,1)==0:\n                    ix=ix*m.frac(-1,1)\n            if random.randint(0,1)==0:\n                    n=n*m.frac(-1,1)\n            r=m.mat(m.riga(m.logb(\"2\",m.smono1(ix,\"x\",1)+m.smono(n,\"x\",0))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es7():\n            a=random.randint(3,6)\n            aa=m.frac(a,1)\n            if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n            b=random.randint(2,5)\n            bb=aa*m.frac(b,1)\n            if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n            cc=m.frac(2**random.randint(0,5),1)\n            r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",1)+m.smono(bb,\"\",0))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es2():\n            aa=m.frac(1,1)\n            cc=m.frac(2**random.randint(1,4),1)\n            if random.randint(0,1)==0:\n                    b=random.randint(2,9)\n                    bb=m.frac(-1*b*b,1)\n                    if random.randint(0,1)==1:\n                            aa=aa*m.frac(-1,1)\n                            bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"\",0))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            else:\n                    bb=m.frac(random.randint(2,9),1)\n                    if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n                    if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",1))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            return[r,risp]\n\n    def es3():\n            aa=m.frac(1,1)\n            b=random.randint(2,9)\n            c=random.randint(0,4)\n            bb=m.frac(-1*(b*b+c),1)\n            cc=m.frac(2**c,1)\n            if random.randint(0,1)==1:\n                    aa=aa*m.frac(-1,1)\n                    bb=bb*m.frac(-1,1)\n            r=m.mat(m.riga(m.potenza(m.mi(\"2\"),m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",0)))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es4():\n            aa=m.frac(1,1)\n            cc=m.frac(random.randint(1,4),1)\n            if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n            if random.randint(0,1)==0:\n                    b=random.randint(2,9)\n                    bb=m.frac(b,1)\n                    if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.logb(\"2\",m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",1))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            else:\n                    b=random.randint(2,9)\n                    bb=m.frac(b*b,1)\n                    b1=m.frac(b,1)\n                    b2=m.frac(-b,1)\n                    bb=m.frac(-1,1)*bb*aa\n                    r=m.mat(m.riga(m.logb(\"2\",m.smono1(aa,\"x\",2)+m.smono(bb,\"\",0))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            return[r,risp]\n\n    def es5():\n            n1=2*random.randint(1,6)\n            n2=n1-1\n            cc=m.frac(-1*random.randint(2,4),1)\n            r=m.mat(m.riga(m.logb(\"2\",m.smono1(m.frac(1,1),\"x\",n1))+m.mo(\"-\")+m.logb(\"2\",m.smono1(m.frac(1,1),\"x\",n2))+m.mn(m.smono1(cc,\"\",0))+m.mo(m.op())+m.mn(\"0\")))\n            risp=\"\"\n            return[r,risp]\n\n\n# ===========================================================================\n# LIVELLO 2\n# ===========================================================================\nclass livello2:\n    \"\"\"Livello 2: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\n# ===========================================================================\n# LIVELLO 3\n# ===========================================================================\nclass livello3:\n    \"\"\"Livello 3: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\n# Alias a livello di modulo per compatibilità retroattiva\nes1 = livello1.es1\nes7 = livello1.es7\nes2 = livello1.es2\nes3 = livello1.es3\nes4 = livello1.es4\nes5 = livello1.es5\n\nLIVELLI = {\n    \"base\": livellobase,\n    0: livellobase,\n    1: livello1,\n    2: livello2,\n    3: livello3,\n}\n",
+        "dependencies": [
+          {
+            "module": "metodi",
+            "symbols": [
+              "frac",
+              "logb",
+              "mat",
+              "mi",
+              "mn",
+              "mo",
+              "op",
+              "potenza",
+              "radiceq",
+              "riga",
+              "smono",
+              "smono1"
+            ]
+          },
+          {
+            "module": "random",
+            "symbols": [
+              "randint"
+            ]
+          }
+        ],
+        "helpers": [],
+        "uses_global_random": true
+      }
+    },
+    {
+      "id": "disequazioni.livello1.es4",
+      "name": "Logaritmo quadratico base 2",
+      "level": "livello1",
+      "description": "Disequazione logaritmica in base 2 con argomento quadratico, nella forma x²±bx oppure x²−b², con segni casuali.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/disequazioni.py",
+        "symbol": "livello1.es4"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "livello1.es4",
+        "code": "\"\"\"Generatori degli esercizi sulle disequazioni esponenziali e logaritmiche.\"\"\"\n\nimport random\n\nimport metodi as m\n\n\n# ===========================================================================\n# LIVELLO BASE\n# ===========================================================================\nclass livellobase:\n    \"\"\"Livello Base: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\nlivello_base = livellobase\n\n\n# ===========================================================================\n# LIVELLO 1\n# ===========================================================================\nclass livello1:\n    \"\"\"Livello 1: contiene gli esercizi della libreria.\"\"\"\n\n    def es1():\n            ix=m.frac(random.randint(2,5),1)\n            n=m.frac(random.randint(2,6),1)*ix\n            cc=m.frac(random.randint(1,4),1)\n            if random.randint(0,1)==0:\n                    ix=ix*m.frac(-1,1)\n            if random.randint(0,1)==0:\n                    n=n*m.frac(-1,1)\n            r=m.mat(m.riga(m.logb(\"2\",m.smono1(ix,\"x\",1)+m.smono(n,\"x\",0))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es7():\n            a=random.randint(3,6)\n            aa=m.frac(a,1)\n            if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n            b=random.randint(2,5)\n            bb=aa*m.frac(b,1)\n            if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n            cc=m.frac(2**random.randint(0,5),1)\n            r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",1)+m.smono(bb,\"\",0))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es2():\n            aa=m.frac(1,1)\n            cc=m.frac(2**random.randint(1,4),1)\n            if random.randint(0,1)==0:\n                    b=random.randint(2,9)\n                    bb=m.frac(-1*b*b,1)\n                    if random.randint(0,1)==1:\n                            aa=aa*m.frac(-1,1)\n                            bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"\",0))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            else:\n                    bb=m.frac(random.randint(2,9),1)\n                    if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n                    if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",1))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            return[r,risp]\n\n    def es3():\n            aa=m.frac(1,1)\n            b=random.randint(2,9)\n            c=random.randint(0,4)\n            bb=m.frac(-1*(b*b+c),1)\n            cc=m.frac(2**c,1)\n            if random.randint(0,1)==1:\n                    aa=aa*m.frac(-1,1)\n                    bb=bb*m.frac(-1,1)\n            r=m.mat(m.riga(m.potenza(m.mi(\"2\"),m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",0)))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es4():\n            aa=m.frac(1,1)\n            cc=m.frac(random.randint(1,4),1)\n            if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n            if random.randint(0,1)==0:\n                    b=random.randint(2,9)\n                    bb=m.frac(b,1)\n                    if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.logb(\"2\",m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",1))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            else:\n                    b=random.randint(2,9)\n                    bb=m.frac(b*b,1)\n                    b1=m.frac(b,1)\n                    b2=m.frac(-b,1)\n                    bb=m.frac(-1,1)*bb*aa\n                    r=m.mat(m.riga(m.logb(\"2\",m.smono1(aa,\"x\",2)+m.smono(bb,\"\",0))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            return[r,risp]\n\n    def es5():\n            n1=2*random.randint(1,6)\n            n2=n1-1\n            cc=m.frac(-1*random.randint(2,4),1)\n            r=m.mat(m.riga(m.logb(\"2\",m.smono1(m.frac(1,1),\"x\",n1))+m.mo(\"-\")+m.logb(\"2\",m.smono1(m.frac(1,1),\"x\",n2))+m.mn(m.smono1(cc,\"\",0))+m.mo(m.op())+m.mn(\"0\")))\n            risp=\"\"\n            return[r,risp]\n\n\n# ===========================================================================\n# LIVELLO 2\n# ===========================================================================\nclass livello2:\n    \"\"\"Livello 2: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\n# ===========================================================================\n# LIVELLO 3\n# ===========================================================================\nclass livello3:\n    \"\"\"Livello 3: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\n# Alias a livello di modulo per compatibilità retroattiva\nes1 = livello1.es1\nes7 = livello1.es7\nes2 = livello1.es2\nes3 = livello1.es3\nes4 = livello1.es4\nes5 = livello1.es5\n\nLIVELLI = {\n    \"base\": livellobase,\n    0: livellobase,\n    1: livello1,\n    2: livello2,\n    3: livello3,\n}\n",
+        "dependencies": [
+          {
+            "module": "metodi",
+            "symbols": [
+              "frac",
+              "logb",
+              "mat",
+              "mi",
+              "mn",
+              "mo",
+              "op",
+              "potenza",
+              "radiceq",
+              "riga",
+              "smono",
+              "smono1"
+            ]
+          },
+          {
+            "module": "random",
+            "symbols": [
+              "randint"
+            ]
+          }
+        ],
+        "helpers": [],
+        "uses_global_random": true
+      }
+    },
+    {
+      "id": "disequazioni.livello1.es5",
+      "name": "Differenza logaritmi potenze",
+      "level": "livello1",
+      "description": "Disequazione con differenza di logaritmi in base 2 di potenze di x e termine noto.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/disequazioni.py",
+        "symbol": "livello1.es5"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "livello1.es5",
+        "code": "\"\"\"Generatori degli esercizi sulle disequazioni esponenziali e logaritmiche.\"\"\"\n\nimport random\n\nimport metodi as m\n\n\n# ===========================================================================\n# LIVELLO BASE\n# ===========================================================================\nclass livellobase:\n    \"\"\"Livello Base: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\nlivello_base = livellobase\n\n\n# ===========================================================================\n# LIVELLO 1\n# ===========================================================================\nclass livello1:\n    \"\"\"Livello 1: contiene gli esercizi della libreria.\"\"\"\n\n    def es1():\n            ix=m.frac(random.randint(2,5),1)\n            n=m.frac(random.randint(2,6),1)*ix\n            cc=m.frac(random.randint(1,4),1)\n            if random.randint(0,1)==0:\n                    ix=ix*m.frac(-1,1)\n            if random.randint(0,1)==0:\n                    n=n*m.frac(-1,1)\n            r=m.mat(m.riga(m.logb(\"2\",m.smono1(ix,\"x\",1)+m.smono(n,\"x\",0))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es7():\n            a=random.randint(3,6)\n            aa=m.frac(a,1)\n            if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n            b=random.randint(2,5)\n            bb=aa*m.frac(b,1)\n            if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n            cc=m.frac(2**random.randint(0,5),1)\n            r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",1)+m.smono(bb,\"\",0))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es2():\n            aa=m.frac(1,1)\n            cc=m.frac(2**random.randint(1,4),1)\n            if random.randint(0,1)==0:\n                    b=random.randint(2,9)\n                    bb=m.frac(-1*b*b,1)\n                    if random.randint(0,1)==1:\n                            aa=aa*m.frac(-1,1)\n                            bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"\",0))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            else:\n                    bb=m.frac(random.randint(2,9),1)\n                    if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n                    if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",1))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            return[r,risp]\n\n    def es3():\n            aa=m.frac(1,1)\n            b=random.randint(2,9)\n            c=random.randint(0,4)\n            bb=m.frac(-1*(b*b+c),1)\n            cc=m.frac(2**c,1)\n            if random.randint(0,1)==1:\n                    aa=aa*m.frac(-1,1)\n                    bb=bb*m.frac(-1,1)\n            r=m.mat(m.riga(m.potenza(m.mi(\"2\"),m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",0)))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es4():\n            aa=m.frac(1,1)\n            cc=m.frac(random.randint(1,4),1)\n            if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n            if random.randint(0,1)==0:\n                    b=random.randint(2,9)\n                    bb=m.frac(b,1)\n                    if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.logb(\"2\",m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",1))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            else:\n                    b=random.randint(2,9)\n                    bb=m.frac(b*b,1)\n                    b1=m.frac(b,1)\n                    b2=m.frac(-b,1)\n                    bb=m.frac(-1,1)*bb*aa\n                    r=m.mat(m.riga(m.logb(\"2\",m.smono1(aa,\"x\",2)+m.smono(bb,\"\",0))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            return[r,risp]\n\n    def es5():\n            n1=2*random.randint(1,6)\n            n2=n1-1\n            cc=m.frac(-1*random.randint(2,4),1)\n            r=m.mat(m.riga(m.logb(\"2\",m.smono1(m.frac(1,1),\"x\",n1))+m.mo(\"-\")+m.logb(\"2\",m.smono1(m.frac(1,1),\"x\",n2))+m.mn(m.smono1(cc,\"\",0))+m.mo(m.op())+m.mn(\"0\")))\n            risp=\"\"\n            return[r,risp]\n\n\n# ===========================================================================\n# LIVELLO 2\n# ===========================================================================\nclass livello2:\n    \"\"\"Livello 2: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\n# ===========================================================================\n# LIVELLO 3\n# ===========================================================================\nclass livello3:\n    \"\"\"Livello 3: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\n# Alias a livello di modulo per compatibilità retroattiva\nes1 = livello1.es1\nes7 = livello1.es7\nes2 = livello1.es2\nes3 = livello1.es3\nes4 = livello1.es4\nes5 = livello1.es5\n\nLIVELLI = {\n    \"base\": livellobase,\n    0: livellobase,\n    1: livello1,\n    2: livello2,\n    3: livello3,\n}\n",
+        "dependencies": [
+          {
+            "module": "metodi",
+            "symbols": [
+              "frac",
+              "logb",
+              "mat",
+              "mi",
+              "mn",
+              "mo",
+              "op",
+              "potenza",
+              "radiceq",
+              "riga",
+              "smono",
+              "smono1"
+            ]
+          },
+          {
+            "module": "random",
+            "symbols": [
+              "randint"
+            ]
+          }
+        ],
+        "helpers": [],
+        "uses_global_random": true
+      }
+    },
+    {
+      "id": "disequazioni.livello1.es7",
+      "name": "Esponenziale radice lineare",
+      "level": "livello1",
+      "description": "Disequazione esponenziale in base 2 con esponente costituito dalla radice quadrata di un binomio lineare.",
+      "parameters": [],
+      "fields": [],
+      "source": {
+        "file": "Dati/Librerie/Matematica/Numeri casuali/disequazioni.py",
+        "symbol": "livello1.es7"
+      },
+      "generator": {
+        "language": "python",
+        "entry_point": "livello1.es7",
+        "code": "\"\"\"Generatori degli esercizi sulle disequazioni esponenziali e logaritmiche.\"\"\"\n\nimport random\n\nimport metodi as m\n\n\n# ===========================================================================\n# LIVELLO BASE\n# ===========================================================================\nclass livellobase:\n    \"\"\"Livello Base: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\nlivello_base = livellobase\n\n\n# ===========================================================================\n# LIVELLO 1\n# ===========================================================================\nclass livello1:\n    \"\"\"Livello 1: contiene gli esercizi della libreria.\"\"\"\n\n    def es1():\n            ix=m.frac(random.randint(2,5),1)\n            n=m.frac(random.randint(2,6),1)*ix\n            cc=m.frac(random.randint(1,4),1)\n            if random.randint(0,1)==0:\n                    ix=ix*m.frac(-1,1)\n            if random.randint(0,1)==0:\n                    n=n*m.frac(-1,1)\n            r=m.mat(m.riga(m.logb(\"2\",m.smono1(ix,\"x\",1)+m.smono(n,\"x\",0))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es7():\n            a=random.randint(3,6)\n            aa=m.frac(a,1)\n            if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n            b=random.randint(2,5)\n            bb=aa*m.frac(b,1)\n            if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n            cc=m.frac(2**random.randint(0,5),1)\n            r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",1)+m.smono(bb,\"\",0))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es2():\n            aa=m.frac(1,1)\n            cc=m.frac(2**random.randint(1,4),1)\n            if random.randint(0,1)==0:\n                    b=random.randint(2,9)\n                    bb=m.frac(-1*b*b,1)\n                    if random.randint(0,1)==1:\n                            aa=aa*m.frac(-1,1)\n                            bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"\",0))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            else:\n                    bb=m.frac(random.randint(2,9),1)\n                    if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n                    if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.potenza(m.mn(\"2\"),m.radiceq(m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",1))))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            return[r,risp]\n\n    def es3():\n            aa=m.frac(1,1)\n            b=random.randint(2,9)\n            c=random.randint(0,4)\n            bb=m.frac(-1*(b*b+c),1)\n            cc=m.frac(2**c,1)\n            if random.randint(0,1)==1:\n                    aa=aa*m.frac(-1,1)\n                    bb=bb*m.frac(-1,1)\n            r=m.mat(m.riga(m.potenza(m.mi(\"2\"),m.riga(m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",0)))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n            risp=\"\"\n            return[r,risp]\n\n    def es4():\n            aa=m.frac(1,1)\n            cc=m.frac(random.randint(1,4),1)\n            if random.randint(0,1)==1: aa=aa*m.frac(-1,1)\n            if random.randint(0,1)==0:\n                    b=random.randint(2,9)\n                    bb=m.frac(b,1)\n                    if random.randint(0,1)==1: bb=bb*m.frac(-1,1)\n                    r=m.mat(m.riga(m.logb(\"2\",m.smono1(aa,\"x\",2)+m.smono(bb,\"x\",1))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            else:\n                    b=random.randint(2,9)\n                    bb=m.frac(b*b,1)\n                    b1=m.frac(b,1)\n                    b2=m.frac(-b,1)\n                    bb=m.frac(-1,1)*bb*aa\n                    r=m.mat(m.riga(m.logb(\"2\",m.smono1(aa,\"x\",2)+m.smono(bb,\"\",0))+m.mo(m.op())+m.mn(m.smono1(cc,\"\",0))))\n                    risp=\"\"\n            return[r,risp]\n\n    def es5():\n            n1=2*random.randint(1,6)\n            n2=n1-1\n            cc=m.frac(-1*random.randint(2,4),1)\n            r=m.mat(m.riga(m.logb(\"2\",m.smono1(m.frac(1,1),\"x\",n1))+m.mo(\"-\")+m.logb(\"2\",m.smono1(m.frac(1,1),\"x\",n2))+m.mn(m.smono1(cc,\"\",0))+m.mo(m.op())+m.mn(\"0\")))\n            risp=\"\"\n            return[r,risp]\n\n\n# ===========================================================================\n# LIVELLO 2\n# ===========================================================================\nclass livello2:\n    \"\"\"Livello 2: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\n# ===========================================================================\n# LIVELLO 3\n# ===========================================================================\nclass livello3:\n    \"\"\"Livello 3: spazio predisposto per nuovi esercizi.\"\"\"\n    pass\n\n\n# Alias a livello di modulo per compatibilità retroattiva\nes1 = livello1.es1\nes7 = livello1.es7\nes2 = livello1.es2\nes3 = livello1.es3\nes4 = livello1.es4\nes5 = livello1.es5\n\nLIVELLI = {\n    \"base\": livellobase,\n    0: livellobase,\n    1: livello1,\n    2: livello2,\n    3: livello3,\n}\n",
+        "dependencies": [
+          {
+            "module": "metodi",
+            "symbols": [
+              "frac",
+              "logb",
+              "mat",
+              "mi",
+              "mn",
+              "mo",
+              "op",
+              "potenza",
+              "radiceq",
+              "riga",
+              "smono",
+              "smono1"
+            ]
+          },
+          {
+            "module": "random",
+            "symbols": [
+              "randint"
+            ]
+          }
+        ],
+        "helpers": [],
+        "uses_global_random": true
+      }
+    }
+  ]
+}

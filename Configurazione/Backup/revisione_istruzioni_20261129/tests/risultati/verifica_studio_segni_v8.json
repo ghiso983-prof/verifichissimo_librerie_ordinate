@@ -1,0 +1,765 @@
+{
+  "casi": 18,
+  "controlli": 619,
+  "errori": [],
+  "html": "C:\\Users\\ghiso\\OneDrive\\Documents\\verifichissimo\\verifichissimo_v8\\Output\\test_studio_segni_v8.html",
+  "dettagli": [
+    {
+      "nome": "zero semplice",
+      "espressione": "(x-(2))",
+      "operatore": ">",
+      "condizioni": [],
+      "punti_critici": [
+        "2"
+      ],
+      "segni_attesi": [
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "−",
+        "0",
+        "+"
+      ],
+      "segni_diagramma": [
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "(2; +∞)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "zero negativo",
+      "espressione": "(x-(-3))",
+      "operatore": "<",
+      "condizioni": [],
+      "punti_critici": [
+        "-3"
+      ],
+      "segni_attesi": [
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "−",
+        "0",
+        "+"
+      ],
+      "segni_diagramma": [
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "(-∞; -3)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "due zeri semplici",
+      "espressione": "(x-(-2))*(x-(3))",
+      "operatore": "≥",
+      "condizioni": [],
+      "punti_critici": [
+        "-2",
+        "3"
+      ],
+      "segni_attesi": [
+        "+",
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "+",
+        "0",
+        "−",
+        "0",
+        "+"
+      ],
+      "segni_diagramma": [
+        "+",
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "(-∞; -2]",
+        "[3; +∞)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "zero doppio",
+      "espressione": "(x-(1))^2",
+      "operatore": "<",
+      "condizioni": [],
+      "punti_critici": [
+        "1"
+      ],
+      "segni_attesi": [
+        "+",
+        "+"
+      ],
+      "segni_tabella": [
+        "+",
+        "0",
+        "+"
+      ],
+      "segni_diagramma": [
+        "+",
+        "+"
+      ],
+      "soluzione": [],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "zeri multipli",
+      "espressione": "(x-(-3))^2*(x-(2))^3",
+      "operatore": ">",
+      "condizioni": [],
+      "punti_critici": [
+        "-3",
+        "2"
+      ],
+      "segni_attesi": [
+        "−",
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "−",
+        "0",
+        "−",
+        "0",
+        "+"
+      ],
+      "segni_diagramma": [
+        "−",
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "(2; +∞)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "polo semplice",
+      "espressione": "((x-(1)))/((x-(4)))",
+      "operatore": "<",
+      "condizioni": [],
+      "punti_critici": [
+        "1",
+        "4"
+      ],
+      "segni_attesi": [
+        "+",
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "+",
+        "0",
+        "−",
+        "∥",
+        "+"
+      ],
+      "segni_diagramma": [
+        "+",
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "(1; 4)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "polo doppio",
+      "espressione": "((x-(2)))/((x-(-1))^2)",
+      "operatore": ">",
+      "condizioni": [],
+      "punti_critici": [
+        "-1",
+        "2"
+      ],
+      "segni_attesi": [
+        "−",
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "−",
+        "∥",
+        "−",
+        "0",
+        "+"
+      ],
+      "segni_diagramma": [
+        "−",
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "(2; +∞)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "zeri e poli",
+      "espressione": "((x-(1))*(x-(-2)))/((x-(3))*(x-(5)))",
+      "operatore": "≤",
+      "condizioni": [],
+      "punti_critici": [
+        "-2",
+        "1",
+        "3",
+        "5"
+      ],
+      "segni_attesi": [
+        "+",
+        "−",
+        "+",
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "+",
+        "0",
+        "−",
+        "0",
+        "+",
+        "∥",
+        "−",
+        "∥",
+        "+"
+      ],
+      "segni_diagramma": [
+        "+",
+        "−",
+        "+",
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "[-2; 1]",
+        "(3; 5)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "fattore comune ridotto",
+      "espressione": "((x-(1))*(x-(-2)))/((x-(3))*(x-(-2)))",
+      "operatore": "≥",
+      "condizioni": [],
+      "punti_critici": [
+        "-2",
+        "1",
+        "3"
+      ],
+      "segni_attesi": [
+        "+",
+        "+",
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "+",
+        "∥",
+        "+",
+        "0",
+        "−",
+        "∥",
+        "+"
+      ],
+      "segni_diagramma": [
+        "+",
+        "+",
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "(-∞; -2)",
+        "(-2; 1]",
+        "(3; +∞)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "fattore comune doppio",
+      "espressione": "((x-(1))*(x-(2))^2)/((x-(4))*(x-(2))^2)",
+      "operatore": ">",
+      "condizioni": [],
+      "punti_critici": [
+        "1",
+        "2",
+        "4"
+      ],
+      "segni_attesi": [
+        "+",
+        "−",
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "+",
+        "0",
+        "−",
+        "∥",
+        "−",
+        "∥",
+        "+"
+      ],
+      "segni_diagramma": [
+        "+",
+        "−",
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "(-∞; 1)",
+        "(4; +∞)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "radici frazionarie",
+      "espressione": "(x-(1/3))*(x-(5/2))",
+      "operatore": ">",
+      "condizioni": [],
+      "punti_critici": [
+        "1/3",
+        "5/2"
+      ],
+      "segni_attesi": [
+        "+",
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "+",
+        "0",
+        "−",
+        "0",
+        "+"
+      ],
+      "segni_diagramma": [
+        "+",
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "(-∞; 1/3)",
+        "(5/2; +∞)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "radici ravvicinate",
+      "espressione": "(x-(1/3))*(x-(1/2))",
+      "operatore": "<",
+      "condizioni": [],
+      "punti_critici": [
+        "1/3",
+        "1/2"
+      ],
+      "segni_attesi": [
+        "+",
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "+",
+        "0",
+        "−",
+        "0",
+        "+"
+      ],
+      "segni_diagramma": [
+        "+",
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "(1/3; 1/2)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        172.0
+      ]
+    },
+    {
+      "nome": "valori misti",
+      "espressione": "((x-(-7/3))^2*(x-(4/5)))/((x-(9/4)))",
+      "operatore": "≤",
+      "condizioni": [],
+      "punti_critici": [
+        "-7/3",
+        "4/5",
+        "9/4"
+      ],
+      "segni_attesi": [
+        "+",
+        "+",
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "+",
+        "0",
+        "+",
+        "0",
+        "−",
+        "∥",
+        "+"
+      ],
+      "segni_diagramma": [
+        "+",
+        "+",
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "[4/5; 9/4)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "sei punti critici",
+      "espressione": "((x-(1))*(x-(3))*(x-(5))*(x-(7)))/((x-(-1))*(x-(2))*(x-(9)))",
+      "operatore": ">",
+      "condizioni": [],
+      "punti_critici": [
+        "-1",
+        "1",
+        "2",
+        "3",
+        "5",
+        "7",
+        "9"
+      ],
+      "segni_attesi": [
+        "−",
+        "+",
+        "−",
+        "+",
+        "−",
+        "+",
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "−",
+        "∥",
+        "+",
+        "0",
+        "−",
+        "∥",
+        "+",
+        "0",
+        "−",
+        "0",
+        "+",
+        "0",
+        "−",
+        "∥",
+        "+"
+      ],
+      "segni_diagramma": [
+        "−",
+        "+",
+        "−",
+        "+",
+        "−",
+        "+",
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "(-1; 1)",
+        "(2; 3)",
+        "(5; 7)",
+        "(9; +∞)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        172.0
+      ]
+    },
+    {
+      "nome": "otto punti critici",
+      "espressione": "((x-(1))*(x-(3))*(x-(5))*(x-(7))*(x-(9)))/((x-(-8))*(x-(-6))*(x-(-4))*(x-(-2)))",
+      "operatore": "<",
+      "condizioni": [],
+      "punti_critici": [
+        "-8",
+        "-6",
+        "-4",
+        "-2",
+        "1",
+        "3",
+        "5",
+        "7",
+        "9"
+      ],
+      "segni_attesi": [
+        "−",
+        "+",
+        "−",
+        "+",
+        "−",
+        "+",
+        "−",
+        "+",
+        "−",
+        "+"
+      ],
+      "segni_tabella": [
+        "−",
+        "∥",
+        "+",
+        "∥",
+        "−",
+        "∥",
+        "+",
+        "∥",
+        "−",
+        "0",
+        "+",
+        "0",
+        "−",
+        "0",
+        "+",
+        "0",
+        "−",
+        "0",
+        "+"
+      ],
+      "segni_diagramma": [
+        "−",
+        "+",
+        "−",
+        "+",
+        "−",
+        "+",
+        "−",
+        "+",
+        "−",
+        "+"
+      ],
+      "soluzione": [
+        "(-∞; -8)",
+        "(-6; -4)",
+        "(-2; 1)",
+        "(3; 5)",
+        "(7; 9)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        172.0
+      ]
+    },
+    {
+      "nome": "soluzione vuota",
+      "espressione": "(x-(1))^2",
+      "operatore": "<",
+      "condizioni": [],
+      "punti_critici": [
+        "1"
+      ],
+      "segni_attesi": [
+        "+",
+        "+"
+      ],
+      "segni_tabella": [
+        "+",
+        "0",
+        "+"
+      ],
+      "segni_diagramma": [
+        "+",
+        "+"
+      ],
+      "soluzione": [],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "tutto il dominio",
+      "espressione": "(x-(1))^2",
+      "operatore": ">",
+      "condizioni": [],
+      "punti_critici": [
+        "1"
+      ],
+      "segni_attesi": [
+        "+",
+        "+"
+      ],
+      "segni_tabella": [
+        "+",
+        "0",
+        "+"
+      ],
+      "segni_diagramma": [
+        "+",
+        "+"
+      ],
+      "soluzione": [
+        "(-∞; 1)",
+        "(1; +∞)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    },
+    {
+      "nome": "punto escluso esplicito",
+      "espressione": "(x-(2))",
+      "operatore": ">",
+      "condizioni": [
+        "x≠5"
+      ],
+      "punti_critici": [
+        "2",
+        "5"
+      ],
+      "segni_attesi": [
+        "−",
+        "+",
+        "+"
+      ],
+      "segni_tabella": [
+        "−",
+        "0",
+        "+",
+        "+",
+        "+"
+      ],
+      "segni_diagramma": [
+        "−",
+        "+",
+        "+"
+      ],
+      "soluzione": [
+        "(2; 5)",
+        "(5; +∞)"
+      ],
+      "dimensioni_tabella": [
+        760.0,
+        186.0
+      ],
+      "dimensioni_diagramma": [
+        760.0,
+        158.0
+      ]
+    }
+  ]
+}

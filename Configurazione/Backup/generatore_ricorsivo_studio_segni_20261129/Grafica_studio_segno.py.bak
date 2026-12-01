@@ -1,0 +1,118 @@
+"""Tabelle grafiche dello studio del segno del motore grafico V7."""
+
+from __future__ import annotations
+
+from fractions import Fraction
+from typing import Any
+
+from .svg import SVG
+
+
+def _segno(valore: Any) -> int:
+    v = Fraction(valore) if not isinstance(valore, Fraction) else valore
+    return (v > 0) - (v < 0)
+
+
+def segno_fattore(zeri: tuple[Any, ...], segno_riferimento: Any, valore: Any) -> int:
+    """Segno di un fattore lineare noto per radici e segno in un campione."""
+    riferimento = Fraction(1) if not zeri else Fraction(zeri[0]) + 1
+    contatore = sum(1 for z in zeri if riferimento < Fraction(z) <= Fraction(valore))
+    parita = -1 if contatore % 2 else 1
+    return _segno(segno_riferimento) * parita
+
+
+def tabella_segno(studio: Any, *, larghezza: int = 760, altezza: int | None = None) -> SVG:
+    """Disegna fattori, numeratore, denominatore, segno finale e soluzione."""
+    intervalli = list(studio.intervalli)
+    punti = list(studio.punti)
+    colonne: list[tuple[str, Any, str]] = []
+    for indice, punto in enumerate(punti):
+        colonne.append((str(punto), Fraction(punto), "punto"))
+        if indice < len(intervalli):
+            intervallo = intervalli[indice]
+            medio = ((intervallo.inizio or Fraction(punto) - 1)
+                     + (intervallo.fine or Fraction(punto) + 1)) / 2
+            colonne.append((str(intervallo), medio, "intervallo"))
+    if len(intervalli) > len(punti):
+        ultimo = intervalli[-1]
+        medio = ((ultimo.inizio or Fraction(-2)) + (ultimo.fine or Fraction(2))) / 2
+        colonne.append((str(ultimo), medio, "intervallo"))
+    # Segni esatti dei polinomi: non si deducono dall'ordine approssimativo.
+    from Frazioni.risolutori import da_espressione
+    from Motore.parser import parse
+
+    espressione = da_espressione(parse(studio.frazione))
+    polinomio_n = espressione.numeratore if espressione else None
+    polinomio_d = espressione.denominatore if espressione else None
+
+    def segno_polinomio(polinomio: Any, valore: Any) -> int:
+        return _segno(polinomio.valuta(Fraction(valore))) if polinomio else 0
+
+    righe: list[tuple[str, list[str]]] = []
+    for nome, (zeri, segni) in studio.fattori.items():
+        segno_riferimento = segni[0] if segni else Fraction(1)
+        valori: list[str] = []
+        for _, valore, tipo in colonne:
+            if Fraction(valore) in [Fraction(z) for z in zeri]:
+                valori.append("0")
+            else:
+                segno = segno_fattore(zeri, segno_riferimento, valore)
+                valori.append("+" if segno > 0 else "−")
+        righe.append((nome, valori))
+    valori_n: list[str] = []
+    valori_d: list[str] = []
+    valori_f: list[str] = []
+    valori_s: list[str] = []
+    for etichetta, valore, tipo in colonne:
+        sn = segno_polinomio(polinomio_n, valore) if polinomio_n else 0
+        sd = segno_polinomio(polinomio_d, valore) if polinomio_d else 1
+        valori_n.append("0" if sn == 0 else ("+" if sn > 0 else "−"))
+        if sd == 0:
+            valori_d.append("∥")
+            valori_f.append("∥")
+        else:
+            valori_d.append("+" if sd > 0 else "−")
+            sf = sn * sd
+            valori_f.append("0" if sf == 0 else ("+" if sf > 0 else "−"))
+        if tipo == "punto":
+            ammesso = any(
+                abs(Fraction(valore) - Fraction(estremo)) <= 0
+                for finale in studio.intervalli if finale.soluzione
+                for estremo in (finale.inizio, finale.fine) if estremo is not None
+            ) and Fraction(valore) not in [Fraction(z) for z in studio.zeri_denominatore]
+            valori_s.append("✓" if ammesso else "")
+        else:
+            intervallo = next((i for i in intervalli if str(i) == etichetta), None)
+            valori_s.append("✓" if intervallo and intervallo.soluzione else "")
+    righe += [
+        ("numeratore", valori_n), ("denominatore", valori_d),
+        ("frazione", valori_f), ("soluzione", valori_s),
+    ]
+    numero_righe = len(righe) + 1
+    altezza_calcolata = 44 + numero_righe * 32
+    alt = altezza or max(190, altezza_calcolata)
+    svg = SVG(larghezza, alt, f"Studio del segno di {studio.frazione}")
+    larghezza_etichetta = 130
+    passo = (larghezza - larghezza_etichetta - 24) / max(1, len(colonne))
+    y_intestazione = 34
+    for indice, (etichetta, _, _) in enumerate(colonne):
+        x = larghezza_etichetta + 12 + (indice + 0.5) * passo
+        svg.testo(x, y_intestazione, etichetta, dimensione=9.5)
+        svg.linea(x, y_intestazione + 6, x, alt - 20, colore="#dddddd", spessore=0.8)
+    svg.linea(larghezza_etichetta, y_intestazione + 10,
+              larghezza - 12, y_intestazione + 10, colore="#333333", spessore=1.2)
+    for nr, (nome, valori) in enumerate(righe):
+        y = y_intestazione + 30 + nr * 32
+        evidenziato = nome in ("frazione", "soluzione")
+        svg.testo(12, y + 5, nome, ancoraggio="start", dimensione=11,
+                  colore="#0b4f9c" if evidenziato else "#222222")
+        for ic, valore in enumerate(valori):
+            x = larghezza_etichetta + 12 + (ic + 0.5) * passo
+            colore = {"0": "#8e24aa", "∥": "#b3261e", "✓": "#16853b",
+                      "+": "#16853b", "−": "#b3261e"}.get(valore, "#222222")
+            svg.testo(x, y + 5, valore or "·", dimensione=13, colore=colore)
+        svg.linea(12, y + 14, larghezza - 12, y + 14, colore="#eeeeee", spessore=0.8)
+    svg.testo(12, alt - 6, f"{studio.frazione} {studio.operatore} 0 — "
+              f"condizioni: {', '.join(studio.condizioni) or 'nessuna'}",
+              ancoraggio="start", dimensione=10, colore="#555555")
+    return svg

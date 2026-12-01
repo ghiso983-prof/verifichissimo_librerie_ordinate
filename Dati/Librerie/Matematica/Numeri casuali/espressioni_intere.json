@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "library": {"id": "espressioni_intere", "name": "Espressioni con numeri interi", "description": "Espressioni aritmetiche esatte con numeri interi."},
+  "exercises": [
+    {
+      "id": "espressioni_intere.livello1.es1",
+      "name": "Somma e sottrazione",
+      "level": "livello1",
+      "description": "Calcola una somma algebrica con numeri interi positivi e negativi.",
+      "parameters": [{"name": "minimo", "default": -20}, {"name": "massimo", "default": 20}],
+      "fields": [], "source": {"file": "Dati/Librerie/Matematica/Numeri casuali/espressioni_intere.json", "symbol": "livello1.es1"},
+      "generator": {"language": "python", "entry_point": "livello1.es1", "dependencies": [{"module": "random"}], "code": "import random\nclass livello1:\n    @staticmethod\n    def es1():\n        rng=random.Random()\n        a=rng.randint(-20,20); b=rng.randint(-20,20)\n        testo=f'Calcola: {a} + ({b}).'\n        svolgimento=f'<p>{a} + ({b}) = {a+b}</p>'\n        return [testo,svolgimento,str(a+b)]"}
+    },
+    {
+      "id": "espressioni_intere.livello2.es1",
+      "name": "Espressione annidata",
+      "level": "livello2",
+      "description": "Risolve un'espressione combinata con parentesi e priorita delle operazioni.",
+      "parameters": [{"name": "minimo", "default": -10}, {"name": "massimo", "default": 10}],
+      "fields": [], "source": {"file": "Dati/Librerie/Matematica/Numeri casuali/espressioni_intere.json", "symbol": "livello2.es1"},
+      "generator": {"language": "python", "entry_point": "livello2.es1", "dependencies": [{"module": "random"}], "code": "import random\nclass livello2:\n    @staticmethod\n    def es1():\n        rng=random.Random(); a=rng.randint(-10,10); b=rng.randint(-10,10); c=rng.randint(-10,10)\n        testo=f'Calcola: ({a} + {b}) \u00b7 {c}.'\n        svolgimento=f'<p>Prima la parentesi: {a+b}; poi il prodotto: {a+b} \u00b7 {c} = {(a+b)*c}</p>'\n        return [testo,svolgimento,str((a+b)*c)]"}
+    }
+  ]
+}

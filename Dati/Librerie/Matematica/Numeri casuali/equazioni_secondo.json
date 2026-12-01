@@ -1,0 +1,16 @@
+{
+  "schema_version":"1.0",
+  "library":{"id":"equazioni_secondo","name":"Equazioni di secondo grado","description":"Equazioni quadratiche complete, pure, spurie e con discriminante negativo."},
+  "exercises":[
+    {
+      "id":"equazioni_secondo.livello1.es1","name":"Quadratica fattorizzabile","level":"livello1","description":"Risolvi una equazione costruita da due radici razionali.",
+      "parameters":[],"fields":[],"source":{"file":"Dati/Librerie/Matematica/Numeri casuali/equazioni_secondo.json","symbol":"livello1.es1"},
+      "generator":{"language":"python","entry_point":"livello1.es1","dependencies":[{"module":"random"}],"code":"import random\nclass livello1:\n @staticmethod\n def es1():\n  rng=random.Random(); r=rng.randint(-7,7); s=rng.randint(-7,7)\n  b=-(r+s); c=r*s\n  testo=f'Risolvi: x^2{b:+d}x{c:+d}=0'\n  return [testo,f'<p>La scomposizione ha coefficienti -{r+s} e {r*s}; radici x={r} e x={s}</p>',f'{r}; {s}']"}
+    },
+    {
+      "id":"equazioni_secondo.livello2.es1","name":"Discriminante negativo","level":"livello2","description":"Riconosci una equazione priva di soluzioni reali.",
+      "parameters":[],"fields":[],"source":{"file":"Dati/Librerie/Matematica/Numeri casuali/equazioni_secondo.json","symbol":"livello2.es1"},
+      "generator":{"language":"python","entry_point":"livello2.es1","dependencies":[{"module":"random"}],"code":"import random\nclass livello2:\n @staticmethod\n def es1():\n  rng=random.Random(); q=rng.randint(2,8); c=rng.randint(1,8)\n  k=q*q//4+c\n  testo=f'Risolvi nell insieme dei reali: x^2 + {q}x + {k}=0'\n  return [testo,'<p>Il discriminante e negativo: nessuna soluzione reale.</p>','insieme reale vuoto']"}
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version":"1.0",
+  "library":{"id":"piano_cartesiano","name":"Piano cartesiano","description":"Coordinate, distanze, punto medio e rette nel piano cartesiano."},
+  "exercises":[
+    {
+      "id":"piano_cartesiano.livello1.es1","name":"Punto medio","level":"livello1","description":"Calcola il punto medio di due punti dati.",
+      "parameters":[],"fields":[],"source":{"file":"Dati/Librerie/Matematica/Numeri casuali/piano_cartesiano.json","symbol":"livello1.es1"},
+      "generator":{"language":"python","entry_point":"livello1.es1","dependencies":[{"module":"random"},{"module":"fractions"}],"code":"import random\nfrom fractions import Fraction\nclass livello1:\n @staticmethod\n def es1():\n  rng=random.Random(); x1=rng.randint(-8,8); y1=rng.randint(-8,8); x2=rng.randint(-8,8); y2=rng.randint(-8,8)\n  xm=Fraction(x1+x2,2); ym=Fraction(y1+y2,2)\n  testo=f'Determina il punto medio di A({x1},{y1}) e B({x2},{y2}).'\n  return [testo,f'<p>M=(({x1}+{x2})/2,({y1}+{y2})/2)=({xm},{ym})</p>',f'({xm},{ym})']"}
+    },
+    {
+      "id":"piano_cartesiano.livello2.es1","name":"Retta per due punti","level":"livello2","description":"Determina il coefficiente angolare e l'equazione di una retta.",
+      "parameters":[],"fields":[],"source":{"file":"Dati/Librerie/Matematica/Numeri casuali/piano_cartesiano.json","symbol":"livello2.es1"},
+      "generator":{"language":"python","entry_point":"livello2.es1","dependencies":[{"module":"random"},{"module":"fractions"}],"code":"import random\nfrom fractions import Fraction\nclass livello2:\n @staticmethod\n def es1():\n  rng=random.Random(); x1=rng.randint(-5,2); x2=rng.randint(x1+1,6); y1=rng.randint(-5,5); y2=rng.randint(-5,5)\n  m=Fraction(y2-y1,x2-x1); q=Fraction(y1)-m*x1\n  testo=f'Determina la retta passante per A({x1},{y1}) e B({x2},{y2}).'\n  return [testo,f'<p>m=({y2}-{y1})/({x2}-{x1})={m}; q={q}; y={m}x+({q})</p>',f'y={m}x+({q})']"}
+    }
+  ]
+}

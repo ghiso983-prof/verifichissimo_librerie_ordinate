@@ -1,0 +1,40 @@
+{
+  "disciplina_richiesta": "matematica",
+  "file": {
+    "C:\\Users\\ghiso\\OneDrive\\Documents\\verifichissimo\\verifichissimo_v8\\tests\\risultati\\famiglie_interi_seed_20261128.html": {
+      "esercizi_verificati": 1500,
+      "commenti_caso": 1000,
+      "problemi_documento": [],
+      "ok": 1500,
+      "errori": 0
+    },
+    "C:\\Users\\ghiso\\OneDrive\\Documents\\verifichissimo\\verifichissimo_v8\\tests\\risultati\\famiglie_frazioni_seed_20261128.html": {
+      "esercizi_verificati": 1500,
+      "commenti_caso": 1000,
+      "problemi_documento": [],
+      "ok": 1500,
+      "errori": 0
+    }
+  },
+  "casi_totali": 3000,
+  "per_tipologia": {
+    "mat_C": 120,
+    "mat_E": 480,
+    "mat_G": 480,
+    "mat_H": 600,
+    "mat_Q": 960,
+    "mat_R": 360
+  },
+  "delta_casi": {
+    "negativo": 120,
+    "nullo": 120,
+    "positivo": 240
+  },
+  "mcm_casi": {
+    "fattori_distinti": 240
+  },
+  "errori_per_tipologia": {},
+  "errori": 0,
+  "errori_documento": 0,
+  "dettagli": []
+}

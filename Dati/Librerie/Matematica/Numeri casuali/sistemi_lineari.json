@@ -1,0 +1,16 @@
+{
+  "schema_version":"1.0",
+  "library":{"id":"sistemi_lineari","name":"Sistemi lineari","description":"Sistemi determinati, impossibili e indeterminati risolti con metodi didattici esatti."},
+  "exercises":[
+    {
+      "id":"sistemi_lineari.livello1.es1","name":"Sistema determinato","level":"livello1","description":"Risolvi un sistema 2x2 determinato mediante Cramer o sostituzione.",
+      "parameters":[],"fields":[],"source":{"file":"Dati/Librerie/Matematica/Numeri casuali/sistemi_lineari.json","symbol":"livello1.es1"},
+      "generator":{"language":"python","entry_point":"livello1.es1","dependencies":[{"module":"random"}],"code":"import random\nclass livello1:\n @staticmethod\n def es1():\n  rng=random.Random(); x=rng.randint(-5,5); y=rng.randint(-5,5); a=rng.randint(1,5); b=rng.randint(-5,5); d=rng.randint(-5,5); e=rng.randint(1,5)\n  c=a*x+b*y; f=d*x+e*y\n  testo=f'Sistema: {a}x{b:+d}y={c}; {d}x+{e}y={f}'\n  return [testo,f'<p>La soluzione e x={x}, y={y}</p>',f'({x},{y})']"}
+    },
+    {
+      "id":"sistemi_lineari.livello2.es1","name":"Sistema impossibile","level":"livello2","description":"Riconosci un sistema lineare privo di soluzioni.",
+      "parameters":[],"fields":[],"source":{"file":"Dati/Librerie/Matematica/Numeri casuali/sistemi_lineari.json","symbol":"livello2.es1"},
+      "generator":{"language":"python","entry_point":"livello2.es1","dependencies":[{"module":"random"}],"code":"import random\nclass livello2:\n @staticmethod\n def es1():\n  rng=random.Random(); k=rng.randint(1,5); d=rng.randint(1,4)\n  testo=f'Sistema: x+y={k}; 2x+2y={k+d}'\n  return [testo,'<p>Le rette hanno stesso primo membro ma termini noti incompatibili: nessuna soluzione.</p>','insieme vuoto']"}
+    }
+  ]
+}

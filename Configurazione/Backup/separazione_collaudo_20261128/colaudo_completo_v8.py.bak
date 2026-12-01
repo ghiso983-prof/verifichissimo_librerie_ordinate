@@ -1,0 +1,47 @@
+"""Riesegue il collaudo V8 completo e stampa il riepilogo finale.
+
+Passaggi: costruisce la libreria unica, esegue due sessioni reali di
+\"Testa libreria\" da 10 generazioni con seed diversi, verifica tutti gli HTML
+prodotti (inclusa la copia in Output) con il verificatore indipendente.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PY = ROOT / ".venv" / "Scripts" / "python.exe"
+
+
+def esegui(script: str, *argomenti: str) -> None:
+    comando = [str(PY), str(ROOT / "tests" / script), *argomenti]
+    subprocess.run(comando, cwd=ROOT, check=True)
+
+
+def main() -> int:
+    esegui("costuisci_libreria_v8.py")
+    esegui(
+        "esegui_testa_libreria_v8.py",
+        "--quantita", "10", "--seed", "20261128",
+        "--nome", "sessione_01_seed_20261128",
+    )
+    esegui(
+        "esegui_testa_libreria_v8.py",
+        "--quantita", "10", "--seed", "88117",
+        "--nome", "sessione_02_seed_88117",
+    )
+    esegui(
+        "verifica_indipendente_v8.py",
+        str(ROOT / "Output" / "test_collaudo_v8_unica.html"),
+        str(ROOT / "tests" / "risultati" / "sessione_01_seed_20261128.html"),
+        str(ROOT / "tests" / "risultati" / "sessione_02_seed_88117.html"),
+        "--json", str(ROOT / "tests" / "risultati" / "verifica_automatica_tutti_html.json"),
+    )
+    print("COLLAUDO_V8_COMPLETO: OK")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
