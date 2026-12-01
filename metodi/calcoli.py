@@ -1,17 +1,15 @@
-"""Libreria di calcolo matematico condivisa dai generatori di esercizi.
+"""Calcolo matematico condiviso dai generatori di esercizi.
 
-La rappresentazione MathML/HTML è delegata a ``metodi_visualizzazione``.
-Le API visuali storiche sono risolte tramite ``__getattr__`` per compatibilità.
+Contiene frazioni esatte, radici, polinomi, frazioni algebriche e le
+relative conversioni. Lo svolgimento didattico e la generazione casuale
+sono nei moduli ``svolgimento`` e ``generazione``; la rappresentazione
+MathML/HTML e nel modulo ``visualizzazione``.
 
 Polinomi in x
 -------------
 La classe ``polix`` memorizza i coefficienti in ordine crescente:
 
     polix([a0, a1, a2])  <=>  a2*x**2 + a1*x + a0
-
-I coefficienti sono oggetti ``frac``. La classe normalizza automaticamente
-il polinomio, supporta le operazioni algebriche e permette di analizzare
-espressioni testuali con ``polix.da_espressione(...)``.
 """
 
 import math
@@ -19,21 +17,13 @@ import random
 import re
 from fractions import Fraction
 
-
-# ---------------------------------------------------------------------------
-# Costanti condivise
-# ---------------------------------------------------------------------------
-
 macs = 10
+
 nmax = 30
+
 lettere = ["a", "b", "c", "x", "y", "z"]
+
 nprimi = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59]
-
-
-# ---------------------------------------------------------------------------
-# Frazioni esatte
-# ---------------------------------------------------------------------------
-
 
 def _as_fraction(valore):
     """Converte un numero supportato in fractions.Fraction senza approssimare."""
@@ -50,7 +40,6 @@ def _as_fraction(valore):
     if isinstance(valore, str):
         return Fraction(valore.replace(",", "."))
     raise TypeError(f"Tipo numerico non supportato: {type(valore).__name__}")
-
 
 def _interi_da_valore(valore):
     """Restituisce (numeratore, denominatore) interi senza ridurre.
@@ -75,13 +64,11 @@ def _interi_da_valore(valore):
         return frazione.numerator, frazione.denominator
     raise TypeError(f"Tipo numerico non supportato: {type(valore).__name__}")
 
-
 def _segno_n_d(valore):
     """Restituisce (segno, numeratore positivo, denominatore positivo)."""
     numeratore, denominatore = _interi_da_valore(valore)
     segno = -1 if numeratore < 0 else 1
     return segno, abs(int(numeratore)), abs(int(denominatore))
-
 
 def mcd(n1, n2):
     """Massimo comune divisore non negativo di due interi."""
@@ -89,7 +76,6 @@ def mcd(n1, n2):
     n2 = int(n2)
     risultato = math.gcd(n1, n2)
     return risultato if risultato != 0 else 1
-
 
 class frac:
     """Frazione esatta che conserva numeratore e denominatore originali.
@@ -137,37 +123,37 @@ class frac:
 
     @property
     def m(self):
-        from .metodi_visualizzazione import frac_mathml
+        from .visualizzazione import frac_mathml
         return frac_mathml(self)
 
     @property
     def ms(self):
-        from .metodi_visualizzazione import frac_con_segno_mathml
+        from .visualizzazione import frac_con_segno_mathml
         return frac_con_segno_mathml(self, esplicito=True)
 
     @property
     def msp(self):
-        from .metodi_visualizzazione import frac_con_segno_mathml
+        from .visualizzazione import frac_con_segno_mathml
         return frac_con_segno_mathml(self, esplicito=False)
 
     @property
     def val(self):
-        from .metodi_visualizzazione import frac_testo
+        from .visualizzazione import frac_testo
         return frac_testo(self, con_segno=True, html=False)
 
     @property
     def vale(self):
-        from .metodi_visualizzazione import frac_testo
+        from .visualizzazione import frac_testo
         return frac_testo(self, con_segno=False, html=False)
 
     @property
     def t(self):
-        from .metodi_visualizzazione import frac_testo
+        from .visualizzazione import frac_testo
         return frac_testo(self, con_segno=True, html=True)
 
     @property
     def ts(self):
-        from .metodi_visualizzazione import frac_testo
+        from .visualizzazione import frac_testo
         return frac_testo(self, con_segno=False, html=True)
 
     def _frazione(self):
@@ -210,7 +196,7 @@ class frac:
         info = self._semplificazione
         if not info:
             return self.m
-        from .metodi_visualizzazione import frazione_annotata
+        from .visualizzazione import frazione_annotata
         return frazione_annotata(
             info["n"], info["d"], info["n_nuovo"], info["d_nuovo"],
             lato_n=lato_n, lato_d=lato_d,
@@ -349,19 +335,12 @@ class frac:
     def __repr__(self):
         return f"frac({self.segno * self.n}, {self.d})"
 
-
-# ---------------------------------------------------------------------------
-# Radici e funzioni di supporto per frac
-# ---------------------------------------------------------------------------
-
-
 def radicabile(n):
     """Restituisce True se n è un quadrato perfetto non negativo."""
     if not isinstance(n, int) or n < 0:
         return False
     radice = math.isqrt(n)
     return radice * radice == n
-
 
 def semplifica_radice(n):
     """Restituisce [fattore esterno, radicando] per sqrt(n), con n >= 0."""
@@ -379,7 +358,6 @@ def semplifica_radice(n):
             interno //= quadrato
     return [esterno, interno]
 
-
 def inv(f):
     """Restituisce la frazione reciproca."""
     f = _come_frac(f)
@@ -387,17 +365,14 @@ def inv(f):
         raise ZeroDivisionError("Non si può invertire una frazione nulla.")
     return frac(f.segno * f.d, f.n)
 
-
 def frin(n):
     """Crea la frazione intera n/1."""
     return frac(n, 1)
-
 
 def _come_frac(valore):
     if isinstance(valore, frac):
         return valore
     return frac(valore, 1)
-
 
 def semplifica_termini_incrociati(primo, secondo, divisore):
     """Divide entrambi i termini per divisore e restituisce i due risultati."""
@@ -409,141 +384,6 @@ def semplifica_termini_incrociati(primo, secondo, divisore):
     if primo % divisore or secondo % divisore:
         raise ValueError("Entrambi i termini devono essere divisibili per il divisore.")
     return primo // divisore, secondo // divisore
-
-
-# ---------------------------------------------------------------------------
-# Generazione di numeri e coefficienti per gli esercizi
-# ---------------------------------------------------------------------------
-
-
-def rr():
-    """Restituisce un intero casuale non nullo tra -9 e 9."""
-    valore = random.randint(1, 9)
-    return valore if random.randint(0, 1) else -valore
-
-
-def ran():
-    """Restituisce un intero casuale tra -9 e 9 sotto forma di frac."""
-    return frac(rr(), 1)
-
-
-def rnum(a, b):
-    """Restituisce un intero casuale con segno e modulo compreso tra a e b."""
-    minimo, massimo = sorted((abs(int(a)), abs(int(b))))
-    if minimo < 0:
-        minimo = 0
-    valore = random.randint(minimo, massimo)
-    if valore == 0:
-        return 0
-    return valore if random.randint(0, 1) else -valore
-
-
-def geso(somma_desiderata, numero_termini):
-    """Genera n interi non nulli tra -9 e 9 con somma esattamente assegnata.
-
-    La costruzione è finita: non usa cicli di tentativi potenzialmente infiniti.
-    Solleva ValueError se la somma richiesta è fuori dall'intervallo possibile.
-    """
-    n = int(numero_termini)
-    totale = _as_fraction(somma_desiderata)
-    if totale.denominator != 1:
-        raise ValueError("La somma desiderata deve essere un numero intero.")
-    totale = int(totale)
-
-    if n < 2:
-        raise ValueError("Servono almeno due termini.")
-    if abs(totale) > 9 * n:
-        raise ValueError(f"La somma {totale} non è ottenibile con {n} termini tra -9 e 9.")
-
-    possibili = [i for i in range(-9, 10) if i != 0]
-    valori = []
-    residuo = totale
-
-    for _ in range(n - 2):
-        if residuo > 18:
-            scelto = 9
-        elif residuo < -18:
-            scelto = -9
-        else:
-            candidati = [v for v in possibili if -18 <= residuo - v <= 18]
-            scelto = random.choice(candidati)
-        valori.append(scelto)
-        residuo -= scelto
-
-    coppie = [(a, b) for a in possibili for b in possibili if a + b == residuo]
-    if not coppie:
-        raise RuntimeError("Non è stato possibile costruire gli ultimi due termini.")
-
-    ultimo1, ultimo2 = random.choice(coppie)
-    valori.extend([ultimo1, ultimo2])
-    random.shuffle(valori)
-    return [frac(v, 1) for v in valori]
-
-
-def dividi(lista, n):
-    """Divide una lista in due parti e cambia segno agli elementi della seconda."""
-    n = int(n)
-    if n < 0 or n > len(lista):
-        raise ValueError("Il punto di divisione deve essere compreso nella lista.")
-    return [list(lista[:n]), [-_come_frac(val) for val in lista[n:]]]
-
-
-def oper():
-    """Restituisce casualmente uno dei quattro operatori di disequazione."""
-    return random.choice(["&lt;", "&gt;", "&le;", "&ge;"])
-
-
-def operinv(operatore):
-    """Inverte il verso di una disequazione."""
-    inversi = {
-        "&gt;": "&lt;",
-        "&ge;": "&le;",
-        "&lt;": "&gt;",
-        "&le;": "&ge;",
-    }
-    try:
-        return inversi[operatore]
-    except KeyError as exc:
-        raise ValueError(f"Operatore di disequazione non riconosciuto: {operatore}") from exc
-
-
-def op():
-    """Alias storico di oper()."""
-    return oper()
-
-
-def risolvi_disequazione_lineare(coeff_x, termine_noto):
-    """Calcola l'insieme soluzione di ax+b>0 senza produrre MathML."""
-    a = _come_frac(coeff_x)
-    b = _come_frac(termine_noto)
-    if a.n == 0:
-        return {"tipo": "tutti" if b.segno > 0 and b.n > 0 else "nessuno"}
-    return {
-        "tipo": "semiretta",
-        "operatore": "&gt;" if a.segno > 0 else "&lt;",
-        "limite": -b / a,
-    }
-
-
-def frs():
-    """Frazione casuale pari a +1 oppure -1."""
-    return frac(1 if random.randint(0, 1) else -1, 1)
-
-
-def fracas(a, b):
-    """Intero casuale con segno, restituito come frac."""
-    return frac(rnum(a, b), 1)
-
-
-def rnfr(a, b):
-    """Frazione intera casuale, senza imporre il segno."""
-    return frac(random.randint(a, b), 1)
-
-
-# ---------------------------------------------------------------------------
-# Notazione scientifica e grandezze fisiche
-# ---------------------------------------------------------------------------
-
 
 def sci(n):
     """Restituisce [mantissa, esponente] in notazione scientifica."""
@@ -565,7 +405,6 @@ def sci(n):
         esponente -= 1
     return [mantissa, esponente]
 
-
 class grand:
     """Grandezza fisica con valore numerico ed esponenti delle unità SI.
 
@@ -585,17 +424,17 @@ class grand:
 
     @property
     def uni(self):
-        from .metodi_visualizzazione import grandezza_unita_mathml
+        from .visualizzazione import grandezza_unita_mathml
         return grandezza_unita_mathml(self.u)
 
     @property
     def scrivi(self):
-        from .metodi_visualizzazione import grandezza_valore_mathml
+        from .visualizzazione import grandezza_valore_mathml
         return grandezza_valore_mathml(self)
 
     @property
     def sci(self):
-        from .metodi_visualizzazione import grandezza_scientifica_mathml
+        from .visualizzazione import grandezza_scientifica_mathml
         return grandezza_scientifica_mathml(self)
 
     def __add__(self, altra):
@@ -612,19 +451,12 @@ class grand:
             raise ValueError("Non si possono sottrarre grandezze con unità diverse.")
         return grand(self.val - altra.val, self.u)
 
-
-# ---------------------------------------------------------------------------
-# Polinomi in x
-# ---------------------------------------------------------------------------
-
-
 def _come_polinomio(valore):
     if isinstance(valore, polix):
         return valore
     if isinstance(valore, (frac, Fraction, int, float)):
         return polix([_come_frac(valore)])
     raise TypeError(f"Non posso convertire {type(valore).__name__} in un polinomio.")
-
 
 class polix:
     """Polinomio in x con coefficienti frazionari esatti.
@@ -666,7 +498,7 @@ class polix:
 
     def scrivi(self):
         """Delegazione legacy: la rappresentazione è nel modulo visualizzazione."""
-        from .metodi_visualizzazione import polinomio_mathml
+        from .visualizzazione import polinomio_mathml
         return polinomio_mathml(self)
 
     def scrivip(self):
@@ -706,16 +538,19 @@ class polix:
         """Restituisce fattori con coefficienti razionali."""
         if self.is_zero or self.grado <= 0:
             return [polix(self)]
+        from .svolgimento import _fattori_monic
         fattori = _fattori_monic(self)
         fattori[0] = fattori[0] * self.coefficiente_dominante
         return fattori
 
     def dividi(self, altro):
         """Restituisce quoziente e resto della divisione tra polinomi."""
+        from .svolgimento import _divisione_polix
         return _divisione_polix(self, _come_polinomio(altro))
 
     def radici_reali(self):
         """Radici reali esatte per polinomi di grado 1 o 2."""
+        from .svolgimento import _radici_reali_polix
         return _radici_reali_polix(self)
 
     def __iter__(self):
@@ -867,20 +702,12 @@ class polix:
     def parse(cls, espressione):
         return cls.da_espressione(espressione)
 
-
-# ---------------------------------------------------------------------------
-# Frazioni algebriche
-# ---------------------------------------------------------------------------
-
-
 def _coeff_fraction(polinomio):
     """Coefficienti di un polix come fractions.Fraction."""
     return [Fraction(c.segno * c.n, c.d) for c in polinomio.p]
 
-
 def _polix_da_coeff_fraction(coefficienti):
     return polix([frac(c.numerator, c.denominator) for c in coefficienti])
-
 
 def _mcm_interi(a, b):
     a, b = abs(int(a)), abs(int(b))
@@ -888,14 +715,12 @@ def _mcm_interi(a, b):
         return 0
     return abs(a * b) // math.gcd(a, b)
 
-
 def _mcm_frazione(a, b):
     """MCM di due frazioni positive, usato per i coefficienti dei denominatori."""
     return Fraction(
         _mcm_interi(a.numerator, b.numerator),
         math.gcd(a.denominator, b.denominator),
     )
-
 
 def _divisori_interi(n):
     n = abs(int(n))
@@ -910,292 +735,11 @@ def _divisori_interi(n):
                 grandi.append(n // d)
     return piccoli + grandi[::-1]
 
-
 def _valuta_coeff_fraction(coefficienti, x):
     risultato = Fraction(0)
     for coeff in reversed(coefficienti):
         risultato = risultato * x + coeff
     return risultato
-
-
-def _radice_razionale(polinomio):
-    """Trova una radice razionale con il teorema delle radici razionali."""
-    coefficienti = _coeff_fraction(polinomio)
-    grado = len(coefficienti) - 1
-    if grado < 1:
-        return None
-
-    if coefficienti[0] == 0:
-        return Fraction(0)
-
-    denominatore_comune = 1
-    for coeff in coefficienti:
-        denominatore_comune = _mcm_interi(
-            denominatore_comune, coeff.denominator
-        )
-
-    interi = [int(c * denominatore_comune) for c in coefficienti]
-
-    divisori_costante = _divisori_interi(interi[0])
-    divisori_dominante = _divisori_interi(interi[-1])
-    candidati = set()
-
-    for p in divisori_costante:
-        for q in divisori_dominante:
-            if q:
-                candidati.add(Fraction(p, q))
-                candidati.add(Fraction(-p, q))
-
-    ordinati = sorted(
-        candidati,
-        key=lambda r: (-r.denominator, abs(r.numerator), r < 0)
-    )
-
-    for candidato in ordinati:
-        if _valuta_coeff_fraction(coefficienti, candidato) == 0:
-            return candidato
-
-    return None
-
-
-def _divisione_sintetica(coefficienti, radice):
-    """Divide un polinomio per (x-radice)."""
-    grado = len(coefficienti) - 1
-    if grado < 1:
-        return [Fraction(0)], coefficienti[0]
-
-    quoziente = [Fraction(0)] * grado
-    quoziente[-1] = coefficienti[-1]
-
-    for indice in range(grado - 2, -1, -1):
-        quoziente[indice] = (
-            coefficienti[indice + 1]
-            + radice * quoziente[indice + 1]
-        )
-
-    resto = coefficienti[0] + radice * quoziente[0]
-    return quoziente, resto
-
-
-def _fattori_monic(polinomio):
-    """Restituisce i fattori monici scomponibili nei razionali."""
-    p = _come_polinomio(polinomio)
-
-    if p.is_zero or p.grado <= 0:
-        return []
-
-    coeff = _coeff_fraction(p)
-    dominante = coeff[-1]
-    monici = [c / dominante for c in coeff]
-    monico = _polix_da_coeff_fraction(monici)
-
-    if monico.grado <= 1:
-        return [monico]
-
-    radice = _radice_razionale(monico)
-
-    if radice is None:
-        return [monico]
-
-    quoziente, resto = _divisione_sintetica(
-        _coeff_fraction(monico), radice
-    )
-
-    if resto != 0:
-        return [monico]
-
-    fattore_lineare = polix([-radice, Fraction(1)])
-
-    return (
-        [fattore_lineare]
-        + _fattori_monic(_polix_da_coeff_fraction(quoziente))
-    )
-
-
-def _divisione_polix(dividendo, divisore):
-    """Divisione euclidea tra polinomi: restituisce quoziente e resto."""
-    a = _coeff_fraction(_come_polinomio(dividendo))
-    b = _coeff_fraction(_come_polinomio(divisore))
-
-    if all(c == 0 for c in b):
-        raise ZeroDivisionError("Divisione per il polinomio nullo.")
-
-    while len(a) > 1 and a[-1] == 0:
-        a.pop()
-
-    while len(b) > 1 and b[-1] == 0:
-        b.pop()
-
-    if len(a) < len(b):
-        return polix([0]), _polix_da_coeff_fraction(a)
-
-    quoziente = [Fraction(0)] * (len(a) - len(b) + 1)
-    resto = list(a)
-    grado_b = len(b) - 1
-
-    while not (len(resto) == 1 and resto[0] == 0) and len(resto) - 1 >= grado_b:
-        grado_r = len(resto) - 1
-        shift = grado_r - grado_b
-        coeff = resto[-1] / b[-1]
-        quoziente[shift] += coeff
-
-        for i, valore in enumerate(b):
-            resto[i + shift] -= coeff * valore
-
-        while len(resto) > 1 and resto[-1] == 0:
-            resto.pop()
-
-    return (
-        _polix_da_coeff_fraction(quoziente),
-        _polix_da_coeff_fraction(resto)
-    )
-
-
-def _chiave_monica(polinomio):
-    p = _come_polinomio(polinomio)
-
-    if p.is_zero:
-        return (Fraction(0),)
-
-    coeff = _coeff_fraction(p)
-    dominante = coeff[-1]
-    return tuple(c / dominante for c in coeff)
-
-
-# ---------------------------------------------------------------------------
-# Radici reali e condizioni di esistenza
-# ---------------------------------------------------------------------------
-
-
-def _formatta_fraction(valore):
-    valore = Fraction(valore)
-    if valore.denominator == 1:
-        return str(valore.numerator)
-    return f"{valore.numerator}/{valore.denominator}"
-
-
-def _estrai_radice_quadrata_intera(n):
-    n = int(n)
-    if n < 0:
-        raise ValueError("Radicando negativo.")
-
-    esterno = 1
-    interno = n
-    fattore = 2
-
-    while fattore * fattore <= interno:
-        quadrato = fattore * fattore
-        while interno % quadrato == 0:
-            esterno *= fattore
-            interno //= quadrato
-        fattore += 1
-
-    return esterno, interno
-
-
-def _radicale_fraction(valore):
-    valore = Fraction(valore)
-
-    if valore < 0:
-        raise ValueError("Radicando negativo.")
-
-    n = valore.numerator * valore.denominator
-    esterno, interno = _estrai_radice_quadrata_intera(n)
-
-    return Fraction(esterno, valore.denominator), interno
-
-
-def _formatta_coeff_radicale(coeff, radicando):
-    coeff = Fraction(coeff)
-
-    if coeff == 0:
-        return "0"
-
-    segno = "-" if coeff < 0 else ""
-    coeff = abs(coeff)
-
-    if radicando == 1:
-        return segno + _formatta_fraction(coeff)
-
-    if coeff == 1:
-        parte = f"√{radicando}"
-    elif coeff.denominator == 1:
-        parte = f"{coeff.numerator}√{radicando}"
-    else:
-        parte = f"{coeff.numerator}√{radicando}/{coeff.denominator}"
-
-    return segno + parte
-
-
-def _radice_fraction_se_esatta(valore):
-    valore = Fraction(valore)
-
-    if valore < 0:
-        return None
-
-    n = math.isqrt(valore.numerator)
-    d = math.isqrt(valore.denominator)
-
-    if n * n == valore.numerator and d * d == valore.denominator:
-        return Fraction(n, d)
-
-    return None
-
-
-def _radici_reali_polix(polinomio):
-    p = _come_polinomio(polinomio)
-
-    if p.is_zero:
-        raise ValueError("Il polinomio nullo non ha un insieme finito di radici.")
-
-    if p.grado == 0:
-        return []
-
-    coeff = _coeff_fraction(p)
-
-    if p.grado == 1:
-        return [-coeff[0] / coeff[1]]
-
-    if p.grado != 2:
-        raise ValueError(
-            "Il calcolo delle radici reali è previsto per polinomi di grado massimo 2."
-        )
-
-    a, b, c = coeff[2], coeff[1], coeff[0]
-
-    b_m = b / a
-    c_m = c / a
-    delta = b_m * b_m - 4 * c_m
-
-    if delta < 0:
-        return []
-
-    radice_delta = _radice_fraction_se_esatta(delta)
-
-    if radice_delta is not None:
-        r1 = (-b_m - radice_delta) / 2
-        r2 = (-b_m + radice_delta) / 2
-        return [r1] if r1 == r2 else [r1, r2]
-
-    coeff_rad, radicando = _radicale_fraction(delta)
-
-    if b_m == 0:
-        valore = coeff_rad / 2
-        positivo = _formatta_coeff_radicale(valore, radicando)
-        return ["-" + positivo, positivo]
-
-    parte_comune = _formatta_fraction(-b_m)
-    radicale = _formatta_coeff_radicale(coeff_rad, radicando)
-
-    return [
-        f"({parte_comune}-{radicale})/2",
-        f"({parte_comune}+{radicale})/2"
-    ]
-
-# ---------------------------------------------------------------------------
-# Frazioni algebriche
-# ---------------------------------------------------------------------------
-
 
 def _lista_polix_da_input(valore, lato):
     """Accetta un polix singolo o una lista/tupla di polix."""
@@ -1214,13 +758,11 @@ def _lista_polix_da_input(valore, lato):
 
     return [_come_polinomio(valore)]
 
-
 def _prodotto_polix(fattori):
     risultato = polix([1])
     for fattore in fattori:
         risultato = risultato * fattore
     return risultato
-
 
 def _unisci_condizioni(*liste):
     risultato = []
@@ -1232,37 +774,6 @@ def _unisci_condizioni(*liste):
                 risultato.append(polix(p))
 
     return risultato
-
-
-def _fattorizza_denominatore(fattori_denominatore):
-    """Restituisce coefficiente scalare e fattori monici razionali."""
-    coefficiente = Fraction(1)
-    fattori = []
-
-    for fattore in fattori_denominatore:
-        if fattore.is_zero:
-            raise ZeroDivisionError(
-                "Il denominatore della frazione algebrica non può essere nullo."
-            )
-
-        coeff = _coeff_fraction(fattore)[-1]
-        coefficiente *= coeff
-        fattori.extend(_fattori_monic(fattore))
-
-    return coefficiente, fattori
-
-
-def _chiavi_conteggio(fattori):
-    conteggi = {}
-    rappresentanti = {}
-
-    for fattore in fattori:
-        chiave = _chiave_monica(fattore)
-        conteggi[chiave] = conteggi.get(chiave, 0) + 1
-        rappresentanti[chiave] = _polix_da_coeff_fraction(chiave)
-
-    return conteggi, rappresentanti
-
 
 class FrazioneAlgebrica:
     """Numeratore sviluppato, denominatore fattorizzato.
@@ -1364,7 +875,7 @@ class FrazioneAlgebrica:
 
     def scrivi(self):
         """Delegazione legacy alla rappresentazione MathML."""
-        from .metodi_visualizzazione import frazione_algebrica_mathml
+        from .visualizzazione import frazione_algebrica_mathml
         return frazione_algebrica_mathml(self)
 
     def scrivip(self):
@@ -1392,6 +903,7 @@ class FrazioneAlgebrica:
         Non modifica l'oggetto originale.
         Le CE originali vengono conservate anche dopo le cancellazioni.
         """
+        from .svolgimento import _divisione_polix
         numeratore = polix(self.n)
         denominatore_ridotto = []
 
@@ -1537,13 +1049,11 @@ class FrazioneAlgebrica:
 
         return self.n * altro.d == altro.n * self.d
 
-
 def _come_frazione_algebrica(valore):
     if isinstance(valore, FrazioneAlgebrica):
         return valore
 
     return FrazioneAlgebrica(_come_polinomio(valore), 1)
-
 
 def somma_frazioni(*frazioni):
     """Somma da due a tre frazioni usando il MCM dei denominatori."""
@@ -1551,6 +1061,8 @@ def somma_frazioni(*frazioni):
         raise ValueError(
             "somma_frazioni accetta da due a tre addendi."
         )
+
+    from .svolgimento import _chiavi_conteggio, _fattorizza_denominatore
 
     frazioni = [
         _come_frazione_algebrica(f)
@@ -1643,7 +1155,6 @@ def somma_frazioni(*frazioni):
         condizioni=condizioni,
     )
 
-
 class fraz_alg(FrazioneAlgebrica):
     """Compatibilità con la vecchia classe fraz_alg(n, d, sig)."""
 
@@ -1654,25 +1165,19 @@ class fraz_alg(FrazioneAlgebrica):
 
     @property
     def segno(self):
-        from .metodi_visualizzazione import mo
+        from .visualizzazione import mo
         return mo("+") if self.sig > 0 else mo("&minus;")
 
     def scrivi(self, dove=1):
-        from .metodi_visualizzazione import scrivisegno
+        from .visualizzazione import scrivisegno
         return scrivisegno(self.sig, dove) + super().scrivi()
 
     def scrivip(self, dove=1):
         risultato = super().scrivi()
         if int(dove) * self.sig != 1:
-            from .metodi_visualizzazione import mo
+            from .visualizzazione import mo
             return mo("&minus;") + risultato
         return risultato
-
-
-# ---------------------------------------------------------------------------
-# Analizzatore sicuro di espressioni in x (non usa eval)
-# ---------------------------------------------------------------------------
-
 
 class _ParserPolinomio:
     _token = re.compile(r"\s*(\d+(?:[.,]\d+)?|[xX]|\*\*|[+\-*/^()])")
@@ -1803,28 +1308,19 @@ class _ParserPolinomio:
 
         raise ValueError(f"Elemento inatteso nell'espressione: {token!r}")
 
-
 def polinomio_da_espressione(espressione):
     """Funzione esterna equivalente a polix.da_espressione()."""
     return polix.da_espressione(espressione)
 
+def __getattr__(nome):
+    if nome in _API_VISUALIZZAZIONE_LEGACY:
+        from . import visualizzazione
+        return getattr(visualizzazione, nome)
+    raise AttributeError(f"module {__name__!r} has no attribute {nome!r}")
 
-# Le API di rappresentazione sono esportate da metodi_visualizzazione.py.
-# Le classi mantengono soltanto deleghe lazy per le vecchie chiamate a metodi.
+__all__ = ['macs', 'nmax', 'lettere', 'nprimi', 'mcd', 'frac', 'radicabile', 'semplifica_radice', 'inv', 'frin', 'semplifica_termini_incrociati', 'sci', 'grand', 'polix', 'FrazioneAlgebrica', 'fraz_alg', 'somma_frazioni', 'polinomio_da_espressione']
 
-
-__all__ = [
-    "macs", "nmax", "lettere", "nprimi", "mcd", "frac",
-    "radicabile", "semplifica_radice", "inv", "frin",
-    "semplifica_termini_incrociati", "rr", "ran", "rnum", "geso",
-    "dividi", "oper", "operinv", "op", "frs", "fracas", "rnfr",
-    "sci", "grand", "polix", "FrazioneAlgebrica", "fraz_alg",
-    "somma_frazioni", "polinomio_da_espressione",
-    "risolvi_disequazione_lineare",
-]
-
-
-# Compatibilità anche per chi importava direttamente da ``metodi.metodi``.
+# Compatibilita per chi importava le API di rappresentazione da metodi.metodi.
 _API_VISUALIZZAZIONE_LEGACY = frozenset({
     "mn", "mo", "mi", "riga", "mat", "parentesi", "potenza", "potenza2",
     "frazione", "radice", "radiceq", "ugu", "spazio", "span", "logb", "l",
@@ -1837,9 +1333,8 @@ _API_VISUALIZZAZIONE_LEGACY = frozenset({
     "grandezza_valore_mathml", "grandezza_scientifica_mathml",
 })
 
-
 def __getattr__(nome):
     if nome in _API_VISUALIZZAZIONE_LEGACY:
-        from . import metodi_visualizzazione
-        return getattr(metodi_visualizzazione, nome)
+        from . import visualizzazione
+        return getattr(visualizzazione, nome)
     raise AttributeError(f"module {__name__!r} has no attribute {nome!r}")

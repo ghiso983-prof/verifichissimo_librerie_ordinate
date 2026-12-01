@@ -5,6 +5,19 @@ from __future__ import annotations
 import re
 
 
+def livello_valido(nome: str) -> bool:
+    """Vero se il nome del livello è una stringa stampabile non vuota."""
+    if not isinstance(nome, str):
+        return False
+    testo = nome.strip()
+    return (
+        bool(testo)
+        and testo == nome
+        and len(testo) <= 120
+        and all(carattere.isprintable() for carattere in testo)
+    )
+
+
 def chiave_livello(nome: str) -> int:
     """Chiave numerica di ordinamento per un nome di livello."""
     n = nome.lower().strip()

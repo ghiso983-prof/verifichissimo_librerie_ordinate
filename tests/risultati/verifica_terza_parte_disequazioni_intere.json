@@ -1,0 +1,16 @@
+{
+  "esito": "OK",
+  "generazioni": 200,
+  "controlli": 7010,
+  "errori": [],
+  "operatori": [
+    "<",
+    ">",
+    "≤",
+    "≥"
+  ],
+  "soluzioni_distinte": 25,
+  "esterni_negativi": 296,
+  "inversioni": 211,
+  "durata_secondi": 0.493
+}

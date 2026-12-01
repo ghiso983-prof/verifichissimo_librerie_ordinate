@@ -1,0 +1,47 @@
+{
+  "esito": "OK",
+  "generazioni": 200,
+  "generazioni_valide": 200,
+  "controlli": 400,
+  "disequazioni_verificate": 400,
+  "errori": [],
+  "inversioni": 200,
+  "soluzioni_intere": 400,
+  "frazioni_intermedie": 400,
+  "frazioni_intermedie_non_ridotte": 305,
+  "frazioni_finali": 0,
+  "frazioni_finali_non_ridotte": 0,
+  "prodotti_massimi": 20,
+  "numeri_grezzi_massimi": 18,
+  "k_positivi": 198,
+  "k_negativi": 202,
+  "durata_secondi": 9.161,
+  "statistiche": {
+    "operatori_iniziali": {
+      "<": 205,
+      "≤": 195
+    },
+    "operatori_finali": {
+      ">": 95,
+      "<": 110,
+      "≥": 105,
+      "≤": 90
+    },
+    "coeff_segno": {
+      "negativo": 200,
+      "positivo": 200
+    },
+    "soluzioni": {
+      "-1": 60,
+      "2": 66,
+      "1": 49,
+      "-2": 59,
+      "3": 53,
+      "0": 54,
+      "-3": 59
+    },
+    "intersezioni": {
+      "limitata": 200
+    }
+  }
+}

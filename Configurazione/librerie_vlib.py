@@ -8,6 +8,7 @@ indentazione, spazi o righe del codice eseguito.
 from __future__ import annotations
 
 import ast
+import codeop
 import hashlib
 import importlib
 import re
@@ -15,7 +16,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-from Configurazione.livelli_libreria import chiave_livello, etichetta_livello
+from Configurazione.livelli_libreria import (
+    chiave_livello,
+    etichetta_livello,
+    livello_valido,
+)
 from Configurazione.modelli import InfoEsercizio, InfoLibreria
 from Configurazione.sicurezza_librerie import (
     builtins_limitati,
@@ -28,7 +33,6 @@ VERSIONE_SUPPORTATA = 1
 
 REGEX_IDENTIFICATIVO = re.compile(r"^[A-Za-z0-9_.-]+$")
 REGEX_IDENTIFICATORE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
-REGEX_LIVELLO = re.compile(r"^livello(?:_?base|\d+)$", re.IGNORECASE)
 REGEX_MODULO = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$")
 REGEX_ESTERNO = re.compile(
     r"^([A-Za-z_][A-Za-z0-9_]*)\s+DA\s+([A-Za-z_][A-Za-z0-9_.]*)$"
@@ -274,6 +278,35 @@ def _leggi_metodi_esterni(lettore: _Lettore) -> list[MetodoEsterno]:
         lettore.avanza()
 
 
+def _valore_dato_multilinea(
+    lettore: _Lettore, resto: str, numero: int
+) -> Any:
+    """Legge un valore DATI, proseguendo sulle righe se la sintassi è incompleta."""
+    testo = resto.strip()
+    while True:
+        try:
+            completo = codeop.compile_command(
+                testo, str(lettore.percorso), "eval"
+            )
+        except SyntaxError as exc:
+            messaggio = str(exc)
+            if "incomplete input" in messaggio or "unexpected EOF" in messaggio:
+                completo = None
+            else:
+                return _valore_dato(testo)
+        if completo is not None:
+            return _valore_dato(testo)
+        lettore.avanza()
+        if lettore.fine():
+            lettore.errore("valore del dato incompleto", numero)
+        riga = lettore.corrente()
+        if riga.strip() == "FINE DATI":
+            lettore.errore(
+                "valore del dato incompleto prima di 'FINE DATI'", numero
+            )
+        testo += "\n" + riga
+
+
 def _leggi_dati(lettore: _Lettore) -> dict[str, Any]:
     lettore.avanza()
     dati: dict[str, Any] = {}
@@ -291,7 +324,7 @@ def _leggi_dati(lettore: _Lettore) -> dict[str, Any]:
             lettore.errore(f"chiave di dato non valida: {chiave!r}", numero)
         if chiave in dati:
             lettore.errore(f"dato duplicato: {chiave!r}", numero)
-        dati[chiave] = _valore_dato(resto)
+        dati[chiave] = _valore_dato_multilinea(lettore, resto, numero)
         lettore.avanza()
 
 
@@ -465,7 +498,7 @@ def _valida_metodo_interno(libreria: LibreriaVlb, metodo: MetodoInterno) -> None
 
 
 def _valida_esercizio(libreria: LibreriaVlb, esercizio: EsercizioVlb) -> None:
-    if not REGEX_LIVELLO.fullmatch(esercizio.livello):
+    if not livello_valido(esercizio.livello):
         _errore(libreria, esercizio.riga, f"livello non valido: {esercizio.livello!r}")
     try:
         albero = ast.parse(esercizio.codice, filename=str(libreria.percorso))

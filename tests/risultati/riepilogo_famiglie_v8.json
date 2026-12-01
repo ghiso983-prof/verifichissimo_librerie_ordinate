@@ -1,0 +1,24 @@
+{
+  "seed": "20261128",
+  "generazioni_per_famiglia_per_variante": 20,
+  "famiglie": 25,
+  "varianti": [
+    "interi",
+    "frazioni"
+  ],
+  "casi_totali": 1000,
+  "errori": 0,
+  "errori_documento": 0,
+  "per_tipologia": {
+    "mat_C": 40,
+    "mat_E": 160,
+    "mat_G": 160,
+    "mat_H": 200,
+    "mat_Q": 320,
+    "mat_R": 120
+  },
+  "html": [
+    "C:\\Users\\ghiso\\OneDrive\\Documents\\verifichissimo\\verifichissimo_v8\\tests\\risultati\\famiglie_interi_seed_20261128.html",
+    "C:\\Users\\ghiso\\OneDrive\\Documents\\verifichissimo\\verifichissimo_v8\\tests\\risultati\\famiglie_frazioni_seed_20261128.html"
+  ]
+}

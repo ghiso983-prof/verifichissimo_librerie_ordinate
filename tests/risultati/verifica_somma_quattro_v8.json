@@ -1,0 +1,148 @@
+{
+  "esito": "OK",
+  "controlli": 20,
+  "errori": [],
+  "risultati": [
+    {
+      "nome": "uguaglianza algebrica esatta — prodotto incrociato",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": "n=(Fraction(152, 1), Fraction(8678, 1), Fraction(937, 1), Fraction(-737, 1), Fraction(-150, 1)), d=(Fraction(1152, 1), Fraction(-288, 1), Fraction(-216, 1), Fraction(18, 1), Fraction(9, 1)), riferimento n=(Fraction(608, 1), Fraction(34864, 1), Fraction(12426, 1), Fraction(-2011, 1), Fraction(-1337, 1), Fraction(-150, 1)), d=(Fraction(4608, 1), Fraction(0, 1), Fraction(-1152, 1), Fraction(-144, 1), Fraction(54, 1), Fraction(9, 1))"
+    },
+    {
+      "nome": "divisione esatta del riferimento per (x+4)",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "numeratore ridotto atteso",
+      "atteso": "(Fraction(152, 1), Fraction(8678, 1), Fraction(937, 1), Fraction(-737, 1), Fraction(-150, 1))",
+      "ottenuto": "(Fraction(152, 1), Fraction(8678, 1), Fraction(937, 1), Fraction(-737, 1), Fraction(-150, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "denominatore ridotto atteso",
+      "atteso": "(Fraction(1152, 1), Fraction(-288, 1), Fraction(-216, 1), Fraction(18, 1), Fraction(9, 1))",
+      "ottenuto": "(Fraction(1152, 1), Fraction(-288, 1), Fraction(-216, 1), Fraction(18, 1), Fraction(9, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "x=1 — metodo",
+      "atteso": "592/45",
+      "ottenuto": "592/45",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "x=1 — riferimento",
+      "atteso": "592/45",
+      "ottenuto": "592/45",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "valore errato del vecchio rapporto non accettato",
+      "atteso": "False",
+      "ottenuto": "False",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "coefficiente 9 conservato nel denominatore comune",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": "fattori denominatorio=[(Fraction(9, 1),), (Fraction(-4, 1), Fraction(1, 1)), (Fraction(-2, 1), Fraction(1, 1)), (Fraction(4, 1), Fraction(1, 1)), (Fraction(4, 1), Fraction(1, 1))]"
+    },
+    {
+      "nome": "condizioni di esistenza conservate",
+      "atteso": "{Fraction(2, 1), Fraction(-4, 1), Fraction(4, 1)}",
+      "ottenuto": "{Fraction(2, 1), Fraction(4, 1), Fraction(-4, 1)}",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "addendo 1 effettivamente utilizzato",
+      "atteso": "False",
+      "ottenuto": "False",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "addendo 2 effettivamente utilizzato",
+      "atteso": "False",
+      "ottenuto": "False",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "addendo 3 effettivamente utilizzato",
+      "atteso": "False",
+      "ottenuto": "False",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "addendo 4 effettivamente utilizzato",
+      "atteso": "False",
+      "ottenuto": "False",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "terzo addendo negativo — addendo positivo diverso",
+      "atteso": "False",
+      "ottenuto": "False",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "quarto numeratore negativo — segno opposto diverso",
+      "atteso": "False",
+      "ottenuto": "False",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "terzo numeratore esatto",
+      "atteso": "(Fraction(1, 1), Fraction(-8, 1))",
+      "ottenuto": "(Fraction(1, 1), Fraction(-8, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "quarto numeratore esatto",
+      "atteso": "(Fraction(-2, 1), Fraction(-9, 1))",
+      "ottenuto": "(Fraction(-2, 1), Fraction(-9, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "confronto finale con il metodo sugli addendi verificati",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "risultato esposto uguale al metodo reale",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": "espressione: (-3*x+9)/((9*x+36))+(5*x-9)/((x+4)*(x+4))-(7*x+5)/((x-4))+(-x+5)/((x-2)); risultato esposto: (-75*x^4-354*x^3-267*x^2+2478*x-1800)/(9*(x-4)*(x-2)*(x+4)*(x+4))"
+    },
+    {
+      "nome": "errore iniettato rilevato dal collaudo",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": ""
+    }
+  ],
+  "metodo": "prodotto incrociato esatto; riferimento con Fraction locali"
+}

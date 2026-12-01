@@ -1,0 +1,188 @@
+{
+  "nome": "2 EN",
+  "tipo": "completa",
+  "alunni": [
+    {
+      "cognome": "Bonfiglioli",
+      "nome": "Federica",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Broccardo",
+      "nome": "Noemi",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Campieri",
+      "nome": "Thaissa",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Cozza",
+      "nome": "Virginia",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Delfino",
+      "nome": "Pietro",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Dupanloup",
+      "nome": "Michaela Sara",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Forlivio",
+      "nome": "Sofia",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Gambino",
+      "nome": "Emma",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Gianuzzi",
+      "nome": "Carlotta",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Grillo",
+      "nome": "Emma",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Ivaldi",
+      "nome": "Davide",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Laterza",
+      "nome": "Riccardo",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Luccini",
+      "nome": "Gaia",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Luci",
+      "nome": "Gabriele",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Manecchi",
+      "nome": "Lara",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Mansueto",
+      "nome": "Francesco",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Marcone",
+      "nome": "Francesca",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Marinelli",
+      "nome": "Fabio",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Marino",
+      "nome": "Marica",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Nastase",
+      "nome": "Sara Elena",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Pastorino",
+      "nome": "Linda",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Porcaro",
+      "nome": "Ardu Pietro",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Rinaldi",
+      "nome": "Isabel",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Roserba",
+      "nome": "Emma",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Sadkaoui",
+      "nome": "Sohaib",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    },
+    {
+      "cognome": "Shquti",
+      "nome": "Chiara",
+      "categoria": "No",
+      "compensative": [],
+      "dispensative": []
+    }
+  ]
+}

@@ -494,11 +494,11 @@ FINE CODICE
   FINE METODI INTERNI
 
   METODI ESTERNI
-    METODO mn DA metodi.metodi_visualizzazione
-    METODO mo DA metodi.metodi_visualizzazione
-    METODO mat DA metodi.metodi_visualizzazione
-    METODO riga DA metodi.metodi_visualizzazione
-    METODO parentesi DA metodi.metodi_visualizzazione
+    METODO mn DA metodi.visualizzazione
+    METODO mo DA metodi.visualizzazione
+    METODO mat DA metodi.visualizzazione
+    METODO riga DA metodi.visualizzazione
+    METODO parentesi DA metodi.visualizzazione
   FINE METODI ESTERNI
 
   ESERCIZIO Calcolo immediato

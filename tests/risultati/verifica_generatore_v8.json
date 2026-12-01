@@ -1,0 +1,686 @@
+{
+  "generazioni": 30000,
+  "somme": 10000,
+  "prodotti": 10000,
+  "ricorsivi": 10000,
+  "prodotti_impossibili": 2425,
+  "riproducibilita_verificate": 500,
+  "limiti": [
+    5,
+    9,
+    20
+  ],
+  "livelli": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8
+  ],
+  "limiti_somme": {
+    "5": 3355,
+    "9": 3312,
+    "20": 3333
+  },
+  "limiti_prodotti": {
+    "5": 3390,
+    "9": 3345,
+    "20": 3265
+  },
+  "limiti_ricorsivi": {
+    "5": 3395,
+    "9": 3256,
+    "20": 3349
+  },
+  "livelli_richiesti": {
+    "1": 1440,
+    "2": 1345,
+    "3": 1461,
+    "4": 1444,
+    "5": 1404,
+    "6": 1456,
+    "8": 1450
+  },
+  "errori": 0,
+  "dettagli": [],
+  "profondita_albero": {
+    "2": 820,
+    "3": 509,
+    "4": 1061,
+    "5": 1322,
+    "6": 1415,
+    "7": 1425,
+    "8": 1470,
+    "9": 448,
+    "10": 1068,
+    "11": 384,
+    "12": 78
+  },
+  "profondita_testo": {
+    "1": 1280,
+    "2": 927,
+    "3": 911,
+    "4": 1531,
+    "5": 1369,
+    "6": 1461,
+    "7": 1071,
+    "8": 349,
+    "9": 1101
+  },
+  "tentativi_usati": {
+    "1": 9857,
+    "2": 130,
+    "3": 13
+  },
+  "fattori_unitari_prodotti": 4060,
+  "fattori_unitari_ricorsivi": 0,
+  "campioni": [
+    {
+      "algoritmo": "somma",
+      "seed": 193892585,
+      "parametri": {
+        "obiettivo": -20,
+        "limite": 5,
+        "minimo_termini": 4,
+        "massimo_termini": 6,
+        "seed": 193892585
+      },
+      "testo": "-5 - 5 - 5 - 5",
+      "valore": -20
+    },
+    {
+      "algoritmo": "somma",
+      "seed": 114295515,
+      "parametri": {
+        "obiettivo": -18,
+        "limite": 9,
+        "minimo_termini": 3,
+        "massimo_termini": 4,
+        "seed": 114295515
+      },
+      "testo": "-1 - 8 - 9",
+      "valore": -18
+    },
+    {
+      "algoritmo": "somma",
+      "seed": 1027454731,
+      "parametri": {
+        "obiettivo": -22,
+        "limite": 5,
+        "minimo_termini": 4,
+        "massimo_termini": 5,
+        "seed": 1027454731
+      },
+      "testo": "-4 - 5 - 5 - 3 - 5",
+      "valore": -22
+    },
+    {
+      "algoritmo": "somma",
+      "seed": 20044214,
+      "parametri": {
+        "obiettivo": 9,
+        "limite": 9,
+        "minimo_termini": 2,
+        "massimo_termini": 5,
+        "seed": 20044214
+      },
+      "testo": "-4 + 5 + 9 + 1 - 2",
+      "valore": 9
+    },
+    {
+      "algoritmo": "somma",
+      "seed": 1892447784,
+      "parametri": {
+        "obiettivo": 8,
+        "limite": 20,
+        "minimo_termini": 2,
+        "massimo_termini": 3,
+        "seed": 1892447784
+      },
+      "testo": "-7 + 8 + 7",
+      "valore": 8
+    },
+    {
+      "algoritmo": "somma",
+      "seed": 1680617142,
+      "parametri": {
+        "obiettivo": 20,
+        "limite": 5,
+        "minimo_termini": 2,
+        "massimo_termini": 5,
+        "seed": 1680617142
+      },
+      "testo": "5 + 5 + 5 + 5",
+      "valore": 20
+    },
+    {
+      "algoritmo": "somma",
+      "seed": 2844872,
+      "parametri": {
+        "obiettivo": -3,
+        "limite": 5,
+        "minimo_termini": 2,
+        "massimo_termini": 6,
+        "seed": 2844872
+      },
+      "testo": "-5 + 4 - 2",
+      "valore": -3
+    },
+    {
+      "algoritmo": "somma",
+      "seed": 935786922,
+      "parametri": {
+        "obiettivo": -29,
+        "limite": 9,
+        "minimo_termini": 3,
+        "massimo_termini": 7,
+        "seed": 935786922
+      },
+      "testo": "-9 - 9 - 7 - 4",
+      "valore": -29
+    },
+    {
+      "algoritmo": "somma",
+      "seed": 1863498670,
+      "parametri": {
+        "obiettivo": 0,
+        "limite": 20,
+        "minimo_termini": 2,
+        "massimo_termini": 4,
+        "seed": 1863498670
+      },
+      "testo": "7 - 5 - 6 + 4",
+      "valore": 0
+    },
+    {
+      "algoritmo": "somma",
+      "seed": 681986581,
+      "parametri": {
+        "obiettivo": 6,
+        "limite": 5,
+        "minimo_termini": 2,
+        "massimo_termini": 2,
+        "seed": 681986581
+      },
+      "testo": "5 + 1",
+      "valore": 6
+    },
+    {
+      "algoritmo": "somma",
+      "seed": 401676938,
+      "parametri": {
+        "obiettivo": 12,
+        "limite": 9,
+        "minimo_termini": 3,
+        "massimo_termini": 7,
+        "seed": 401676938
+      },
+      "testo": "1 + 7 + 6 - 2",
+      "valore": 12
+    },
+    {
+      "algoritmo": "somma",
+      "seed": 1188197331,
+      "parametri": {
+        "obiettivo": -13,
+        "limite": 20,
+        "minimo_termini": 4,
+        "massimo_termini": 6,
+        "seed": 1188197331
+      },
+      "testo": "2 + 7 + 1 - 5 + 1 - 19",
+      "valore": -13
+    },
+    {
+      "algoritmo": "prodotto",
+      "seed": 987722277,
+      "parametri": {
+        "obiettivo": -25,
+        "limite": 20,
+        "minimo_fattori": 1,
+        "massimo_fattori": 3,
+        "seed": 987722277
+      },
+      "testo": "5 * (-5)",
+      "valore": -25
+    },
+    {
+      "algoritmo": "prodotto",
+      "seed": 1671995595,
+      "parametri": {
+        "obiettivo": 16,
+        "limite": 20,
+        "minimo_fattori": 1,
+        "massimo_fattori": 4,
+        "seed": 1671995595
+      },
+      "testo": "4 * 4",
+      "valore": 16
+    },
+    {
+      "algoritmo": "prodotto",
+      "seed": 1225563321,
+      "parametri": {
+        "obiettivo": 0,
+        "limite": 20,
+        "minimo_fattori": 1,
+        "massimo_fattori": 1,
+        "seed": 1225563321
+      },
+      "testo": "0 * 7",
+      "valore": 0
+    },
+    {
+      "algoritmo": "prodotto",
+      "seed": 1545972743,
+      "parametri": {
+        "obiettivo": 1,
+        "limite": 9,
+        "minimo_fattori": 2,
+        "massimo_fattori": 3,
+        "seed": 1545972743
+      },
+      "testo": "1 * 1",
+      "valore": 1
+    },
+    {
+      "algoritmo": "prodotto",
+      "seed": 898144586,
+      "parametri": {
+        "obiettivo": -25,
+        "limite": 20,
+        "minimo_fattori": 2,
+        "massimo_fattori": 5,
+        "seed": 898144586
+      },
+      "testo": "-5 * 5",
+      "valore": -25
+    },
+    {
+      "algoritmo": "prodotto",
+      "seed": 1126068168,
+      "parametri": {
+        "obiettivo": -25,
+        "limite": 20,
+        "minimo_fattori": 3,
+        "massimo_fattori": 5,
+        "seed": 1126068168
+      },
+      "testo": "5 * (-5)",
+      "valore": -25
+    },
+    {
+      "algoritmo": "prodotto",
+      "seed": 401254566,
+      "parametri": {
+        "obiettivo": -25,
+        "limite": 5,
+        "minimo_fattori": 2,
+        "massimo_fattori": 4,
+        "seed": 401254566
+      },
+      "testo": "5 * (-5)",
+      "valore": -25
+    },
+    {
+      "algoritmo": "prodotto",
+      "seed": 1712023580,
+      "parametri": {
+        "obiettivo": 25,
+        "limite": 5,
+        "minimo_fattori": 3,
+        "massimo_fattori": 5,
+        "seed": 1712023580
+      },
+      "testo": "5 * 5",
+      "valore": 25
+    },
+    {
+      "algoritmo": "prodotto",
+      "seed": 1072025012,
+      "parametri": {
+        "obiettivo": -25,
+        "limite": 20,
+        "minimo_fattori": 3,
+        "massimo_fattori": 3,
+        "seed": 1072025012
+      },
+      "testo": "-5 * 5",
+      "valore": -25
+    },
+    {
+      "algoritmo": "prodotto",
+      "seed": 1535942515,
+      "parametri": {
+        "obiettivo": -1,
+        "limite": 20,
+        "minimo_fattori": 1,
+        "massimo_fattori": 2,
+        "seed": 1535942515
+      },
+      "testo": "1 * (-1)",
+      "valore": -1
+    },
+    {
+      "algoritmo": "ricorsivo",
+      "seed": 307479809,
+      "parametri": {
+        "obiettivo": 3,
+        "limite": 20,
+        "livelli": 5,
+        "minimo_termini": 2,
+        "massimo_termini": 2,
+        "minimo_fattori": 1,
+        "massimo_fattori": 2,
+        "probabilita_somma": 0.5,
+        "lascia_non_sviluppati": 0.0,
+        "massimo_nodi": 160,
+        "massimo_profondita": 14,
+        "seed": 307479809
+      },
+      "testo": "(-17 + (4 * (14 - ((-3) * ((-9) + 6)))))",
+      "livelli": [
+        "3",
+        "(-17 + 20)",
+        "(-17 + (4 * 5))",
+        "(-17 + (4 * (14 - 9)))",
+        "(-17 + (4 * (14 - ((-3) * (-3)))))",
+        "(-17 + (4 * (14 - ((-3) * ((-9) + 6)))))"
+      ],
+      "valore": 3
+    },
+    {
+      "algoritmo": "ricorsivo",
+      "seed": 468611098,
+      "parametri": {
+        "obiettivo": -19,
+        "limite": 5,
+        "livelli": 5,
+        "minimo_termini": 3,
+        "massimo_termini": 3,
+        "minimo_fattori": 1,
+        "massimo_fattori": 2,
+        "probabilita_somma": 1.0,
+        "lascia_non_sviluppati": 0.0,
+        "massimo_nodi": 160,
+        "massimo_profondita": 14,
+        "seed": 468611098
+      },
+      "testo": "(-5 - 5 - (4 - (4 - (4 - ((-4) + 4)))) - 5)",
+      "livelli": [
+        "-19",
+        "(-5 - 5 - 4 - 5)",
+        "(-5 - 5 - (4 - 0) - 5)",
+        "(-5 - 5 - (4 - (4 - 4)) - 5)",
+        "(-5 - 5 - (4 - (4 - (4 - 0))) - 5)",
+        "(-5 - 5 - (4 - (4 - (4 - ((-4) + 4)))) - 5)"
+      ],
+      "valore": -19
+    },
+    {
+      "algoritmo": "ricorsivo",
+      "seed": 993365313,
+      "parametri": {
+        "obiettivo": 5,
+        "limite": 9,
+        "livelli": 3,
+        "minimo_termini": 3,
+        "massimo_termini": 4,
+        "minimo_fattori": 2,
+        "massimo_fattori": 3,
+        "probabilita_somma": 0.75,
+        "lascia_non_sviluppati": 0.5,
+        "massimo_nodi": 160,
+        "massimo_profondita": 10,
+        "seed": 993365313
+      },
+      "testo": "(2 + (9 - (8 + (-4))) - 2)",
+      "livelli": [
+        "5",
+        "(2 + 5 - 2)",
+        "(2 + (9 - 4) - 2)",
+        "(2 + (9 - (8 + (-4))) - 2)"
+      ],
+      "valore": 5
+    },
+    {
+      "algoritmo": "ricorsivo",
+      "seed": 517704669,
+      "parametri": {
+        "obiettivo": 20,
+        "limite": 20,
+        "livelli": 2,
+        "minimo_termini": 3,
+        "massimo_termini": 4,
+        "minimo_fattori": 2,
+        "massimo_fattori": 3,
+        "probabilita_somma": 1.0,
+        "lascia_non_sviluppati": 0.0,
+        "massimo_nodi": 160,
+        "massimo_profondita": 10,
+        "seed": 517704669
+      },
+      "testo": "(5 - 3 + (12 + 6))",
+      "livelli": [
+        "20",
+        "(5 - 3 + 18)",
+        "(5 - 3 + (12 + 6))"
+      ],
+      "valore": 20
+    },
+    {
+      "algoritmo": "ricorsivo",
+      "seed": 288618575,
+      "parametri": {
+        "obiettivo": -13,
+        "limite": 20,
+        "livelli": 3,
+        "minimo_termini": 3,
+        "massimo_termini": 4,
+        "minimo_fattori": 1,
+        "massimo_fattori": 2,
+        "probabilita_somma": 0.25,
+        "lascia_non_sviluppati": 0.5,
+        "massimo_nodi": 160,
+        "massimo_profondita": 10,
+        "seed": 288618575
+      },
+      "testo": "(-11 + (6 - (6 - 15)) - 17)",
+      "livelli": [
+        "-13",
+        "(-11 + 15 - 17)",
+        "(-11 + (6 - (-9)) - 17)",
+        "(-11 + (6 - (6 - 15)) - 17)"
+      ],
+      "valore": -13
+    },
+    {
+      "algoritmo": "ricorsivo",
+      "seed": 1289494130,
+      "parametri": {
+        "obiettivo": 10,
+        "limite": 20,
+        "livelli": 5,
+        "minimo_termini": 3,
+        "massimo_termini": 4,
+        "minimo_fattori": 1,
+        "massimo_fattori": 2,
+        "probabilita_somma": 1.0,
+        "lascia_non_sviluppati": 0.0,
+        "massimo_nodi": 160,
+        "massimo_profondita": 14,
+        "seed": 1289494130
+      },
+      "testo": "(10 - (-4 - ((-12) - (14 - (10 - 4)))) + 16)",
+      "livelli": [
+        "10",
+        "(10 - 16 + 16)",
+        "(10 - (-4 - (-20)) + 16)",
+        "(10 - (-4 - ((-12) - 8)) + 16)",
+        "(10 - (-4 - ((-12) - (14 - 6))) + 16)",
+        "(10 - (-4 - ((-12) - (14 - (10 - 4)))) + 16)"
+      ],
+      "valore": 10
+    },
+    {
+      "algoritmo": "ricorsivo",
+      "seed": 1359254650,
+      "parametri": {
+        "obiettivo": 2,
+        "limite": 5,
+        "livelli": 4,
+        "minimo_termini": 3,
+        "massimo_termini": 3,
+        "minimo_fattori": 2,
+        "massimo_fattori": 2,
+        "probabilita_somma": 0.75,
+        "lascia_non_sviluppati": 0.0,
+        "massimo_nodi": 160,
+        "massimo_profondita": 12,
+        "seed": 1359254650
+      },
+      "testo": "((4 - (4 - (4 - 0))) - 1 - 1)",
+      "livelli": [
+        "2",
+        "(4 - 1 - 1)",
+        "((4 - 0) - 1 - 1)",
+        "((4 - (4 - 4)) - 1 - 1)",
+        "((4 - (4 - (4 - 0))) - 1 - 1)"
+      ],
+      "valore": 2
+    },
+    {
+      "algoritmo": "ricorsivo",
+      "seed": 1221214785,
+      "parametri": {
+        "obiettivo": 1,
+        "limite": 9,
+        "livelli": 2,
+        "minimo_termini": 2,
+        "massimo_termini": 5,
+        "minimo_fattori": 1,
+        "massimo_fattori": 1,
+        "probabilita_somma": 0.5,
+        "lascia_non_sviluppati": 0.0,
+        "massimo_nodi": 160,
+        "massimo_profondita": 10,
+        "seed": 1221214785
+      },
+      "testo": "(-8 + (-3 * (-3)))",
+      "livelli": [
+        "1",
+        "(-8 + 9)",
+        "(-8 + (-3 * (-3)))"
+      ],
+      "valore": 1
+    },
+    {
+      "algoritmo": "ricorsivo",
+      "seed": 800387460,
+      "parametri": {
+        "obiettivo": -2,
+        "limite": 5,
+        "livelli": 2,
+        "minimo_termini": 3,
+        "massimo_termini": 4,
+        "minimo_fattori": 2,
+        "massimo_fattori": 2,
+        "probabilita_somma": 0.5,
+        "lascia_non_sviluppati": 0.0,
+        "massimo_nodi": 160,
+        "massimo_profondita": 10,
+        "seed": 800387460
+      },
+      "testo": "(2 - (4 - (-1)) + 1)",
+      "livelli": [
+        "-2",
+        "(2 - 5 + 1)",
+        "(2 - (4 - (-1)) + 1)"
+      ],
+      "valore": -2
+    },
+    {
+      "algoritmo": "ricorsivo",
+      "seed": 2134848774,
+      "parametri": {
+        "obiettivo": 9,
+        "limite": 20,
+        "livelli": 4,
+        "minimo_termini": 2,
+        "massimo_termini": 5,
+        "minimo_fattori": 2,
+        "massimo_fattori": 3,
+        "probabilita_somma": 0.25,
+        "lascia_non_sviluppati": 0.0,
+        "massimo_nodi": 160,
+        "massimo_profondita": 12,
+        "seed": 2134848774
+      },
+      "testo": "(2 + (16 - (3 * ((-6) - (-9)))))",
+      "livelli": [
+        "9",
+        "(2 + 7)",
+        "(2 + (16 - 9))",
+        "(2 + (16 - (3 * 3)))",
+        "(2 + (16 - (3 * ((-6) - (-9)))))"
+      ],
+      "valore": 9
+    },
+    {
+      "algoritmo": "ricorsivo",
+      "seed": 1963256668,
+      "parametri": {
+        "obiettivo": -17,
+        "limite": 9,
+        "livelli": 4,
+        "minimo_termini": 3,
+        "massimo_termini": 5,
+        "minimo_fattori": 1,
+        "massimo_fattori": 2,
+        "probabilita_somma": 0.75,
+        "lascia_non_sviluppati": 0.0,
+        "massimo_nodi": 160,
+        "massimo_profondita": 12,
+        "seed": 1963256668
+      },
+      "testo": "(-1 - (4 - (4 - (4 + 4))) - 8)",
+      "livelli": [
+        "-17",
+        "(-1 - 8 - 8)",
+        "(-1 - (4 - (-4)) - 8)",
+        "(-1 - (4 - (4 - 8)) - 8)",
+        "(-1 - (4 - (4 - (4 + 4))) - 8)"
+      ],
+      "valore": -17
+    },
+    {
+      "algoritmo": "ricorsivo",
+      "seed": 1034680668,
+      "parametri": {
+        "obiettivo": 10,
+        "limite": 9,
+        "livelli": 3,
+        "minimo_termini": 2,
+        "massimo_termini": 5,
+        "minimo_fattori": 1,
+        "massimo_fattori": 3,
+        "probabilita_somma": 0.5,
+        "lascia_non_sviluppati": 0.3,
+        "massimo_nodi": 160,
+        "massimo_profondita": 10,
+        "seed": 1034680668
+      },
+      "testo": "(2 + (4 - ((-2) * 2)))",
+      "livelli": [
+        "10",
+        "(2 + 8)",
+        "(2 + (4 - (-4)))",
+        "(2 + (4 - ((-2) * 2)))"
+      ],
+      "valore": 10
+    }
+  ],
+  "secondi": 10.0
+}

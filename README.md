@@ -35,7 +35,7 @@ FINE CODICE
   FINE METODI INTERNI
 
   METODI ESTERNI
-    METODO mn DA metodi.metodi_visualizzazione
+    METODO mn DA metodi.visualizzazione
   FINE METODI ESTERNI
 
   ESERCIZIO Calcolo immediato

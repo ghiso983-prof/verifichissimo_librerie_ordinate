@@ -1,0 +1,561 @@
+{
+  "esito": "OK",
+  "controlli": 79,
+  "errori": [],
+  "risultati": [
+    {
+      "nome": "fattori lineari non monici — MCD",
+      "atteso": "(Fraction(1, 1),)",
+      "ottenuto": "(Fraction(1, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "fattori lineari non monici — MCM",
+      "atteso": "(Fraction(6, 1), Fraction(13, 1), Fraction(6, 1))",
+      "ottenuto": "(Fraction(6, 1), Fraction(13, 1), Fraction(6, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "fattori lineari non monici — divisibilità e identità",
+      "atteso": "MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q",
+      "ottenuto": "verificato",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "fattori lineari non monici — ricostruzione di P",
+      "atteso": "(Fraction(3, 1), Fraction(2, 1))",
+      "ottenuto": "(Fraction(3, 1), Fraction(2, 1))",
+      "superato": true,
+      "dettagli": "coefficiente esterno 2"
+    },
+    {
+      "nome": "coefficienti interi differenti — MCD",
+      "atteso": "(Fraction(3, 1), Fraction(2, 1))",
+      "ottenuto": "(Fraction(3, 1), Fraction(2, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "coefficienti interi differenti — MCM",
+      "atteso": "(Fraction(6, 1), Fraction(4, 1))",
+      "ottenuto": "(Fraction(6, 1), Fraction(4, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "coefficienti interi differenti — divisibilità e identità",
+      "atteso": "MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q",
+      "ottenuto": "verificato",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "coefficienti interi differenti — ricostruzione di P",
+      "atteso": "(Fraction(3, 1), Fraction(2, 1))",
+      "ottenuto": "(Fraction(3, 1), Fraction(2, 1))",
+      "superato": true,
+      "dettagli": "coefficiente esterno 2"
+    },
+    {
+      "nome": "quadratico irriducibile ripetuto — MCD",
+      "atteso": "(Fraction(2, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(2, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "quadratico irriducibile ripetuto — MCM",
+      "atteso": "(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "quadratico irriducibile ripetuto — divisibilità e identità",
+      "atteso": "MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q",
+      "ottenuto": "verificato",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "quadratico irriducibile ripetuto — ricostruzione di P",
+      "atteso": "(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": "coefficiente esterno 1"
+    },
+    {
+      "nome": "più irriducibili con molteplicità diverse — MCD",
+      "atteso": "(Fraction(6, 1), Fraction(0, 1), Fraction(5, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(6, 1), Fraction(0, 1), Fraction(5, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "più irriducibili con molteplicità diverse — MCM",
+      "atteso": "(Fraction(36, 1), Fraction(0, 1), Fraction(60, 1), Fraction(0, 1), Fraction(37, 1), Fraction(0, 1), Fraction(10, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(36, 1), Fraction(0, 1), Fraction(60, 1), Fraction(0, 1), Fraction(37, 1), Fraction(0, 1), Fraction(10, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "più irriducibili con molteplicità diverse — divisibilità e identità",
+      "atteso": "MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q",
+      "ottenuto": "verificato",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "più irriducibili con molteplicità diverse — ricostruzione di P",
+      "atteso": "(Fraction(12, 1), Fraction(0, 1), Fraction(16, 1), Fraction(0, 1), Fraction(7, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(12, 1), Fraction(0, 1), Fraction(16, 1), Fraction(0, 1), Fraction(7, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": "coefficiente esterno 1"
+    },
+    {
+      "nome": "quartico irriducibile senza fattori comuni — MCD",
+      "atteso": "(Fraction(1, 1),)",
+      "ottenuto": "(Fraction(1, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "quartico irriducibile senza fattori comuni — MCM",
+      "atteso": "(Fraction(2, 1), Fraction(0, 1), Fraction(1, 1), Fraction(0, 1), Fraction(2, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(2, 1), Fraction(0, 1), Fraction(1, 1), Fraction(0, 1), Fraction(2, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "quartico irriducibile senza fattori comuni — divisibilità e identità",
+      "atteso": "MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q",
+      "ottenuto": "verificato",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "quartico irriducibile senza fattori comuni — ricostruzione di P",
+      "atteso": "(Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": "coefficiente esterno 1"
+    },
+    {
+      "nome": "fattori comuni e non comuni — MCD",
+      "atteso": "(Fraction(-2, 1), Fraction(2, 1))",
+      "ottenuto": "(Fraction(-2, 1), Fraction(2, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "fattori comuni e non comuni — MCM",
+      "atteso": "(Fraction(72, 1), Fraction(-60, 1), Fraction(-24, 1), Fraction(12, 1))",
+      "ottenuto": "(Fraction(72, 1), Fraction(-60, 1), Fraction(-24, 1), Fraction(12, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "fattori comuni e non comuni — divisibilità e identità",
+      "atteso": "MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q",
+      "ottenuto": "verificato",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "fattori comuni e non comuni — ricostruzione di P",
+      "atteso": "(Fraction(-12, 1), Fraction(6, 1), Fraction(6, 1))",
+      "ottenuto": "(Fraction(-12, 1), Fraction(6, 1), Fraction(6, 1))",
+      "superato": true,
+      "dettagli": "coefficiente esterno 6"
+    },
+    {
+      "nome": "polinomi costanti — MCD",
+      "atteso": "(Fraction(3, 1),)",
+      "ottenuto": "(Fraction(3, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "polinomi costanti — MCM",
+      "atteso": "(Fraction(18, 1),)",
+      "ottenuto": "(Fraction(18, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "polinomi costanti — divisibilità e identità",
+      "atteso": "MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q",
+      "ottenuto": "verificato",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "polinomi costanti — ricostruzione di P",
+      "atteso": "(Fraction(6, 1),)",
+      "ottenuto": "(Fraction(6, 1),)",
+      "superato": true,
+      "dettagli": "coefficiente esterno 6"
+    },
+    {
+      "nome": "polinomio con segno negativo — MCD",
+      "atteso": "(Fraction(3, 1), Fraction(2, 1))",
+      "ottenuto": "(Fraction(3, 1), Fraction(2, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "polinomio con segno negativo — MCM",
+      "atteso": "(Fraction(3, 1), Fraction(2, 1))",
+      "ottenuto": "(Fraction(3, 1), Fraction(2, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "polinomio con segno negativo — divisibilità e identità",
+      "atteso": "MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q",
+      "ottenuto": "verificato",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "polinomio con segno negativo — ricostruzione di P",
+      "atteso": "(Fraction(-3, 1), Fraction(-2, 1))",
+      "ottenuto": "(Fraction(-3, 1), Fraction(-2, 1))",
+      "superato": true,
+      "dettagli": "coefficiente esterno -2"
+    },
+    {
+      "nome": "mcd(0,p)",
+      "atteso": "(Fraction(3, 1), Fraction(2, 1))",
+      "ottenuto": "(Fraction(3, 1), Fraction(2, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "mcd(p,0)",
+      "atteso": "(Fraction(3, 1), Fraction(2, 1))",
+      "ottenuto": "(Fraction(3, 1), Fraction(2, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "mcd(0,0)",
+      "atteso": "(Fraction(0, 1),)",
+      "ottenuto": "(Fraction(0, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "mcm(0,p)",
+      "atteso": "(Fraction(0, 1),)",
+      "ottenuto": "(Fraction(0, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "mcm(p,0)",
+      "atteso": "(Fraction(0, 1),)",
+      "ottenuto": "(Fraction(0, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "mcm(0,0)",
+      "atteso": "(Fraction(0, 1),)",
+      "ottenuto": "(Fraction(0, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "divisori — zero",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": "ottenuti 1, richiesti [1]"
+    },
+    {
+      "nome": "divisori — uno",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": "ottenuti 1, richiesti [1]"
+    },
+    {
+      "nome": "divisori — quadrato perfetto",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": "ottenuti 9, richiesti [1, 2, 3, 4, 6, 9, 12, 18, 36]"
+    },
+    {
+      "nome": "divisori — prima del quadrato",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": "ottenuti 4, richiesti [1, 5, 7, 35]"
+    },
+    {
+      "nome": "divisori — dopo il quadrato",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": "ottenuti 2, richiesti [1, 37]"
+    },
+    {
+      "nome": "divisori — primo grande",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": "ottenuti 2, richiesti [1, 1000003]"
+    },
+    {
+      "nome": "divisori — intero grande oltre la precisione float",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": "ottenuti 2, richiesti [1, 1000000007]"
+    },
+    {
+      "nome": "radice intera esatta — quadrato 10^16+1",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": "isqrt esatto, float in errore"
+    },
+    {
+      "nome": "ricerca divisori senza floating point",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": "nessuna radice floating point nel sorgente"
+    },
+    {
+      "nome": "MCM strutturato 6x-12 / 4x+12 — coefficiente",
+      "atteso": "12",
+      "ottenuto": "12",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "MCM strutturato 6x-12 / 4x+12 — fattori",
+      "atteso": "[(Fraction(-3, 1), 1), (Fraction(2, 1), 1)]",
+      "ottenuto": "[(Fraction(-3, 1), 1), (Fraction(2, 1), 1)]",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "moltiplicatore_per(6x-12)",
+      "atteso": "(Fraction(-72, 1), Fraction(12, 1), Fraction(12, 1))",
+      "ottenuto": "(Fraction(-72, 1), Fraction(12, 1), Fraction(12, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "quartico condiviso senza fattorizzazione — MCD",
+      "atteso": "(Fraction(1, 1), Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(1, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(1, 1), Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(1, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "quartico condiviso senza fattorizzazione — MCM",
+      "atteso": "(Fraction(36, 1), Fraction(66, 1), Fraction(36, 1), Fraction(6, 1), Fraction(36, 1), Fraction(66, 1), Fraction(36, 1), Fraction(6, 1))",
+      "ottenuto": "(Fraction(36, 1), Fraction(66, 1), Fraction(36, 1), Fraction(6, 1), Fraction(36, 1), Fraction(66, 1), Fraction(36, 1), Fraction(6, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "quartico condiviso senza fattorizzazione — divisibilità e identità senza fattorizzazione",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "irriducibili ripetuti senza fattorizzazione — MCD",
+      "atteso": "(Fraction(6, 1), Fraction(0, 1), Fraction(5, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(6, 1), Fraction(0, 1), Fraction(5, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "irriducibili ripetuti senza fattorizzazione — MCM",
+      "atteso": "(Fraction(36, 1), Fraction(0, 1), Fraction(60, 1), Fraction(0, 1), Fraction(37, 1), Fraction(0, 1), Fraction(10, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(36, 1), Fraction(0, 1), Fraction(60, 1), Fraction(0, 1), Fraction(37, 1), Fraction(0, 1), Fraction(10, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "irriducibili ripetuti senza fattorizzazione — divisibilità e identità senza fattorizzazione",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "costanti senza fattorizzazione — MCD",
+      "atteso": "(Fraction(3, 1),)",
+      "ottenuto": "(Fraction(3, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "costanti senza fattorizzazione — MCM",
+      "atteso": "(Fraction(18, 1),)",
+      "ottenuto": "(Fraction(18, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "costanti senza fattorizzazione — divisibilità e identità senza fattorizzazione",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "segno negativo senza fattorizzazione — MCD",
+      "atteso": "(Fraction(3, 1), Fraction(2, 1))",
+      "ottenuto": "(Fraction(3, 1), Fraction(2, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "segno negativo senza fattorizzazione — MCM",
+      "atteso": "(Fraction(3, 1), Fraction(2, 1))",
+      "ottenuto": "(Fraction(3, 1), Fraction(2, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "segno negativo senza fattorizzazione — divisibilità e identità senza fattorizzazione",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "indipendenza — mcd(0,p)",
+      "atteso": "(Fraction(3, 1), Fraction(2, 1))",
+      "ottenuto": "(Fraction(3, 1), Fraction(2, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "indipendenza — mcd(p,0)",
+      "atteso": "(Fraction(3, 1), Fraction(2, 1))",
+      "ottenuto": "(Fraction(3, 1), Fraction(2, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "indipendenza — mcd(0,0)",
+      "atteso": "(Fraction(0, 1),)",
+      "ottenuto": "(Fraction(0, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "indipendenza — mcm(0,p)",
+      "atteso": "(Fraction(0, 1),)",
+      "ottenuto": "(Fraction(0, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "indipendenza — mcm(p,0)",
+      "atteso": "(Fraction(0, 1),)",
+      "ottenuto": "(Fraction(0, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "indipendenza — mcm(0,0)",
+      "atteso": "(Fraction(0, 1),)",
+      "ottenuto": "(Fraction(0, 1),)",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "limite Kronecker — incompletezza segnalata in scomponi",
+      "atteso": "False",
+      "ottenuto": "False",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "limite Kronecker — ricostruzione esatta",
+      "atteso": "(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "limite Kronecker — coefficiente senza fattorizzazione",
+      "atteso": "1",
+      "ottenuto": "1",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "limite Kronecker — MCD",
+      "atteso": "(Fraction(2, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(2, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "limite Kronecker — MCM",
+      "atteso": "(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "limite Kronecker — incompletezza segnalata in mcm_strutturato",
+      "atteso": "False",
+      "ottenuto": "False",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "limite Kronecker — MCM strutturato coerente",
+      "atteso": "(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))",
+      "ottenuto": "(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "somma_frazioni coefficienti non unitari — numeratore",
+      "atteso": "(Fraction(-320, 1), Fraction(55, 1), Fraction(39, 1))",
+      "ottenuto": "(Fraction(-320, 1), Fraction(55, 1), Fraction(39, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "somma_frazioni coefficienti non unitari — denominatore",
+      "atteso": "(Fraction(-72, 1), Fraction(18, 1), Fraction(9, 1))",
+      "ottenuto": "(Fraction(-72, 1), Fraction(18, 1), Fraction(9, 1))",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "collaudo somma_frazioni — errore iniettato rilevato",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": ""
+    },
+    {
+      "nome": "collaudo somma_frazioni — risultato del metodo utilizzato",
+      "atteso": "True",
+      "ottenuto": "True",
+      "superato": true,
+      "dettagli": "espressione: (-4*x+1)/((x-1))+(-5*x+3)/((x-2)); risultato esposto: (-9*x^2+17*x-5)/((x-2)*(x-1))"
+    }
+  ],
+  "convenzione": "contenuto razionale positivo, fattori monici, coefficiente direttivo positivo; le unità non comuni restano fuori da MCD e MCM"
+}

@@ -1,0 +1,51 @@
+{
+  "disciplina_richiesta": "matematica",
+  "file": {
+    "tests\\risultati\\matematica_seed_20261128.html": {
+      "esercizi_verificati": 160,
+      "commenti_caso": 320,
+      "problemi_documento": [],
+      "ok": 160,
+      "errori": 0
+    },
+    "tests\\risultati\\interi_seed_20261128.html": {
+      "esercizi_verificati": 500,
+      "commenti_caso": 1000,
+      "problemi_documento": [],
+      "ok": 500,
+      "errori": 0
+    },
+    "tests\\risultati\\frazioni_seed_20261128.html": {
+      "esercizi_verificati": 500,
+      "commenti_caso": 1000,
+      "problemi_documento": [],
+      "ok": 500,
+      "errori": 0
+    }
+  },
+  "casi_totali": 1160,
+  "per_tipologia": {
+    "mat_A": 20,
+    "mat_B": 20,
+    "mat_C": 60,
+    "mat_D": 20,
+    "mat_E": 180,
+    "mat_F": 20,
+    "mat_G": 180,
+    "mat_H": 220,
+    "mat_Q": 320,
+    "mat_R": 120
+  },
+  "delta_casi": {
+    "negativo": 43,
+    "nullo": 43,
+    "positivo": 94
+  },
+  "mcm_casi": {
+    "fattori_distinti": 80
+  },
+  "errori_per_tipologia": {},
+  "errori": 0,
+  "errori_documento": 0,
+  "dettagli": []
+}

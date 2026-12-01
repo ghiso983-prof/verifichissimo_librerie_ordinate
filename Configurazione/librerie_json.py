@@ -13,7 +13,11 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
-from Configurazione.livelli_libreria import chiave_livello, etichetta_livello
+from Configurazione.livelli_libreria import (
+    chiave_livello,
+    etichetta_livello,
+    livello_valido,
+)
 from Configurazione.modelli import InfoEsercizio, InfoLibreria
 from Configurazione.sicurezza_librerie import (
     MODULI_CONSENTITI,
@@ -25,7 +29,6 @@ SCHEMA_VERSION = "1.1"
 SCHEMA_VERSIONI_COMPATIBILI = frozenset({"1.0", "1.1"})
 
 REGEX_ID = re.compile(r"^[A-Za-z0-9_.-]+$")
-REGEX_LIVELLO = re.compile(r"^livello(?:_?base|\d+)$", re.IGNORECASE)
 REGEX_ENTRY_POINT = re.compile(
     r"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$"
 )
@@ -127,7 +130,7 @@ def valida_libreria(
         visti.add(id_es)
 
         livello = esercizio.get("level")
-        if not isinstance(livello, str) or not REGEX_LIVELLO.fullmatch(livello):
+        if not livello_valido(livello):
             raise ErroreLibreriaJSON(f"{percorso.name}: livello non valido: {livello!r}")
 
         descrizione = esercizio.get("description")
@@ -319,8 +322,8 @@ def genera_contesto_v10(radice: Path, librerie: Any = None) -> str:
         "- Caricamento: `services/services.py` -> `Configurazione/gestore_librerie.py`",
         "  -> `Configurazione/librerie_vlib.py` oppure `librerie_json.py`",
         "  -> `motore_esercizi.py`.",
-        "- Calcolo: `metodi/metodi.py`, `Motore/`, `Frazioni/risolutori.py`.",
-        "- Rappresentazione: `metodi/metodi_visualizzazione.py`, `Motore/mathml.py`.",
+        "- Calcolo: `metodi/calcoli.py`, `metodi/svolgimento.py`, `metodi/generazione.py`, `Motore/`, `Frazioni/risolutori.py`.",
+        "- Rappresentazione: `metodi/visualizzazione.py`, `Motore/mathml.py`.",
         "",
         "## Formato VLB (.vlib)",
         "Sezioni: `LIBRERIA`, `NOME`, `DESCRIZIONE`, `VERSIONE`, `DIPENDENZE`,",
@@ -349,8 +352,10 @@ def genera_contesto_v10(radice: Path, librerie: Any = None) -> str:
         "",
     ]
     sorgenti = [
-        "metodi/metodi.py",
-        "metodi/metodi_visualizzazione.py",
+        "metodi/calcoli.py",
+        "metodi/svolgimento.py",
+        "metodi/generazione.py",
+        "metodi/visualizzazione.py",
         "Motore/nodi.py",
         "Motore/mathml.py",
         "Motore/equazioni.py",

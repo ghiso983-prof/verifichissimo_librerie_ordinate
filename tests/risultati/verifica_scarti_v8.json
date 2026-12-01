@@ -1,0 +1,218 @@
+{
+  "seed": 20261128,
+  "quantita_per_famiglia": 20,
+  "famiglie": 25,
+  "varianti": [
+    "collaudo_v8_interi",
+    "collaudo_v8_frazioni"
+  ],
+  "tentativi_totali": 1022,
+  "candidati_accettati": 1000,
+  "candidati_scartati_e_rigenerati": 22,
+  "per_famiglia": {
+    "collaudo_v8_frazioni_es01": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es02": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es03": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es04": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es05": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es06": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es07": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es08": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es09": {
+      "accettati": 20,
+      "scartati": 2,
+      "tentativi": 22
+    },
+    "collaudo_v8_frazioni_es10": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es11": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es12": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es13": {
+      "accettati": 20,
+      "scartati": 11,
+      "tentativi": 31
+    },
+    "collaudo_v8_frazioni_es14": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es15": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es16": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es17": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es18": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es19": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es20": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es21": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es22": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es23": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es24": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_frazioni_es25": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es01": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es02": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es03": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es04": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es05": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es06": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es07": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es08": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es09": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es10": {
+      "accettati": 20,
+      "scartati": 1,
+      "tentativi": 21
+    },
+    "collaudo_v8_interi_es11": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es12": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es13": {
+      "accettati": 20,
+      "scartati": 8,
+      "tentativi": 28
+    },
+    "collaudo_v8_interi_es14": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es15": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es16": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es17": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es18": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es19": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es20": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es21": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es22": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es23": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es24": {
+      "accettati": 20,
+      "tentativi": 20
+    },
+    "collaudo_v8_interi_es25": {
+      "accettati": 20,
+      "tentativi": 20
+    }
+  }
+}

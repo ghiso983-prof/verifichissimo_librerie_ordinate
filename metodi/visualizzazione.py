@@ -12,7 +12,7 @@ import re
 from typing import Any, Iterable
 
 from Motore.mathml import mathml_equazione, sistema
-from .metodi import (
+from .calcoli import (
     FrazioneAlgebrica,
     _come_frac,
     frac,

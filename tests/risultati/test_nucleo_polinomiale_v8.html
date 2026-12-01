@@ -1,0 +1,86 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'>
+<title>Verifica nucleo polinomiale V8</title></head><body>
+<h1>Verifica del nucleo polinomiale — V8</h1>
+<p><strong>Esito: OK</strong> — 79 controlli, 0 errori.</p>
+<p>Convenzione: contenuto razionale positivo, fattori monici, coefficiente direttivo positivo; le unità non comuni restano fuori da MCD e MCM.</p>
+<table border='1' cellpadding='4'><tr><th>Controllo</th><th>Atteso</th><th>Ottenuto</th><th>Esito</th></tr>
+<tr><td>fattori lineari non monici — MCD</td><td>(Fraction(1, 1),)</td><td>(Fraction(1, 1),)</td><td>OK</td></tr>
+<tr><td>fattori lineari non monici — MCM</td><td>(Fraction(6, 1), Fraction(13, 1), Fraction(6, 1))</td><td>(Fraction(6, 1), Fraction(13, 1), Fraction(6, 1))</td><td>OK</td></tr>
+<tr><td>fattori lineari non monici — divisibilità e identità</td><td>MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q</td><td>verificato</td><td>OK</td></tr>
+<tr><td>fattori lineari non monici — ricostruzione di P</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>OK</td></tr>
+<tr><td>coefficienti interi differenti — MCD</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>OK</td></tr>
+<tr><td>coefficienti interi differenti — MCM</td><td>(Fraction(6, 1), Fraction(4, 1))</td><td>(Fraction(6, 1), Fraction(4, 1))</td><td>OK</td></tr>
+<tr><td>coefficienti interi differenti — divisibilità e identità</td><td>MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q</td><td>verificato</td><td>OK</td></tr>
+<tr><td>coefficienti interi differenti — ricostruzione di P</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>OK</td></tr>
+<tr><td>quadratico irriducibile ripetuto — MCD</td><td>(Fraction(2, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(2, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>quadratico irriducibile ripetuto — MCM</td><td>(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>quadratico irriducibile ripetuto — divisibilità e identità</td><td>MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q</td><td>verificato</td><td>OK</td></tr>
+<tr><td>quadratico irriducibile ripetuto — ricostruzione di P</td><td>(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>più irriducibili con molteplicità diverse — MCD</td><td>(Fraction(6, 1), Fraction(0, 1), Fraction(5, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(6, 1), Fraction(0, 1), Fraction(5, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>più irriducibili con molteplicità diverse — MCM</td><td>(Fraction(36, 1), Fraction(0, 1), Fraction(60, 1), Fraction(0, 1), Fraction(37, 1), Fraction(0, 1), Fraction(10, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(36, 1), Fraction(0, 1), Fraction(60, 1), Fraction(0, 1), Fraction(37, 1), Fraction(0, 1), Fraction(10, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>più irriducibili con molteplicità diverse — divisibilità e identità</td><td>MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q</td><td>verificato</td><td>OK</td></tr>
+<tr><td>più irriducibili con molteplicità diverse — ricostruzione di P</td><td>(Fraction(12, 1), Fraction(0, 1), Fraction(16, 1), Fraction(0, 1), Fraction(7, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(12, 1), Fraction(0, 1), Fraction(16, 1), Fraction(0, 1), Fraction(7, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>quartico irriducibile senza fattori comuni — MCD</td><td>(Fraction(1, 1),)</td><td>(Fraction(1, 1),)</td><td>OK</td></tr>
+<tr><td>quartico irriducibile senza fattori comuni — MCM</td><td>(Fraction(2, 1), Fraction(0, 1), Fraction(1, 1), Fraction(0, 1), Fraction(2, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(2, 1), Fraction(0, 1), Fraction(1, 1), Fraction(0, 1), Fraction(2, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>quartico irriducibile senza fattori comuni — divisibilità e identità</td><td>MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q</td><td>verificato</td><td>OK</td></tr>
+<tr><td>quartico irriducibile senza fattori comuni — ricostruzione di P</td><td>(Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>fattori comuni e non comuni — MCD</td><td>(Fraction(-2, 1), Fraction(2, 1))</td><td>(Fraction(-2, 1), Fraction(2, 1))</td><td>OK</td></tr>
+<tr><td>fattori comuni e non comuni — MCM</td><td>(Fraction(72, 1), Fraction(-60, 1), Fraction(-24, 1), Fraction(12, 1))</td><td>(Fraction(72, 1), Fraction(-60, 1), Fraction(-24, 1), Fraction(12, 1))</td><td>OK</td></tr>
+<tr><td>fattori comuni e non comuni — divisibilità e identità</td><td>MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q</td><td>verificato</td><td>OK</td></tr>
+<tr><td>fattori comuni e non comuni — ricostruzione di P</td><td>(Fraction(-12, 1), Fraction(6, 1), Fraction(6, 1))</td><td>(Fraction(-12, 1), Fraction(6, 1), Fraction(6, 1))</td><td>OK</td></tr>
+<tr><td>polinomi costanti — MCD</td><td>(Fraction(3, 1),)</td><td>(Fraction(3, 1),)</td><td>OK</td></tr>
+<tr><td>polinomi costanti — MCM</td><td>(Fraction(18, 1),)</td><td>(Fraction(18, 1),)</td><td>OK</td></tr>
+<tr><td>polinomi costanti — divisibilità e identità</td><td>MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q</td><td>verificato</td><td>OK</td></tr>
+<tr><td>polinomi costanti — ricostruzione di P</td><td>(Fraction(6, 1),)</td><td>(Fraction(6, 1),)</td><td>OK</td></tr>
+<tr><td>polinomio con segno negativo — MCD</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>OK</td></tr>
+<tr><td>polinomio con segno negativo — MCM</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>OK</td></tr>
+<tr><td>polinomio con segno negativo — divisibilità e identità</td><td>MCD|P, MCD|Q, P|MCM, Q|MCM, MCD·MCM ~ P·Q</td><td>verificato</td><td>OK</td></tr>
+<tr><td>polinomio con segno negativo — ricostruzione di P</td><td>(Fraction(-3, 1), Fraction(-2, 1))</td><td>(Fraction(-3, 1), Fraction(-2, 1))</td><td>OK</td></tr>
+<tr><td>mcd(0,p)</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>OK</td></tr>
+<tr><td>mcd(p,0)</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>OK</td></tr>
+<tr><td>mcd(0,0)</td><td>(Fraction(0, 1),)</td><td>(Fraction(0, 1),)</td><td>OK</td></tr>
+<tr><td>mcm(0,p)</td><td>(Fraction(0, 1),)</td><td>(Fraction(0, 1),)</td><td>OK</td></tr>
+<tr><td>mcm(p,0)</td><td>(Fraction(0, 1),)</td><td>(Fraction(0, 1),)</td><td>OK</td></tr>
+<tr><td>mcm(0,0)</td><td>(Fraction(0, 1),)</td><td>(Fraction(0, 1),)</td><td>OK</td></tr>
+<tr><td>divisori — zero</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>divisori — uno</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>divisori — quadrato perfetto</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>divisori — prima del quadrato</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>divisori — dopo il quadrato</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>divisori — primo grande</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>divisori — intero grande oltre la precisione float</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>radice intera esatta — quadrato 10^16+1</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>ricerca divisori senza floating point</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>MCM strutturato 6x-12 / 4x+12 — coefficiente</td><td>12</td><td>12</td><td>OK</td></tr>
+<tr><td>MCM strutturato 6x-12 / 4x+12 — fattori</td><td>[(Fraction(-3, 1), 1), (Fraction(2, 1), 1)]</td><td>[(Fraction(-3, 1), 1), (Fraction(2, 1), 1)]</td><td>OK</td></tr>
+<tr><td>moltiplicatore_per(6x-12)</td><td>(Fraction(-72, 1), Fraction(12, 1), Fraction(12, 1))</td><td>(Fraction(-72, 1), Fraction(12, 1), Fraction(12, 1))</td><td>OK</td></tr>
+<tr><td>quartico condiviso senza fattorizzazione — MCD</td><td>(Fraction(1, 1), Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(1, 1), Fraction(1, 1))</td><td>(Fraction(1, 1), Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(1, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>quartico condiviso senza fattorizzazione — MCM</td><td>(Fraction(36, 1), Fraction(66, 1), Fraction(36, 1), Fraction(6, 1), Fraction(36, 1), Fraction(66, 1), Fraction(36, 1), Fraction(6, 1))</td><td>(Fraction(36, 1), Fraction(66, 1), Fraction(36, 1), Fraction(6, 1), Fraction(36, 1), Fraction(66, 1), Fraction(36, 1), Fraction(6, 1))</td><td>OK</td></tr>
+<tr><td>quartico condiviso senza fattorizzazione — divisibilità e identità senza fattorizzazione</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>irriducibili ripetuti senza fattorizzazione — MCD</td><td>(Fraction(6, 1), Fraction(0, 1), Fraction(5, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(6, 1), Fraction(0, 1), Fraction(5, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>irriducibili ripetuti senza fattorizzazione — MCM</td><td>(Fraction(36, 1), Fraction(0, 1), Fraction(60, 1), Fraction(0, 1), Fraction(37, 1), Fraction(0, 1), Fraction(10, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(36, 1), Fraction(0, 1), Fraction(60, 1), Fraction(0, 1), Fraction(37, 1), Fraction(0, 1), Fraction(10, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>irriducibili ripetuti senza fattorizzazione — divisibilità e identità senza fattorizzazione</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>costanti senza fattorizzazione — MCD</td><td>(Fraction(3, 1),)</td><td>(Fraction(3, 1),)</td><td>OK</td></tr>
+<tr><td>costanti senza fattorizzazione — MCM</td><td>(Fraction(18, 1),)</td><td>(Fraction(18, 1),)</td><td>OK</td></tr>
+<tr><td>costanti senza fattorizzazione — divisibilità e identità senza fattorizzazione</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>segno negativo senza fattorizzazione — MCD</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>OK</td></tr>
+<tr><td>segno negativo senza fattorizzazione — MCM</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>OK</td></tr>
+<tr><td>segno negativo senza fattorizzazione — divisibilità e identità senza fattorizzazione</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>indipendenza — mcd(0,p)</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>OK</td></tr>
+<tr><td>indipendenza — mcd(p,0)</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>(Fraction(3, 1), Fraction(2, 1))</td><td>OK</td></tr>
+<tr><td>indipendenza — mcd(0,0)</td><td>(Fraction(0, 1),)</td><td>(Fraction(0, 1),)</td><td>OK</td></tr>
+<tr><td>indipendenza — mcm(0,p)</td><td>(Fraction(0, 1),)</td><td>(Fraction(0, 1),)</td><td>OK</td></tr>
+<tr><td>indipendenza — mcm(p,0)</td><td>(Fraction(0, 1),)</td><td>(Fraction(0, 1),)</td><td>OK</td></tr>
+<tr><td>indipendenza — mcm(0,0)</td><td>(Fraction(0, 1),)</td><td>(Fraction(0, 1),)</td><td>OK</td></tr>
+<tr><td>limite Kronecker — incompletezza segnalata in scomponi</td><td>False</td><td>False</td><td>OK</td></tr>
+<tr><td>limite Kronecker — ricostruzione esatta</td><td>(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>limite Kronecker — coefficiente senza fattorizzazione</td><td>1</td><td>1</td><td>OK</td></tr>
+<tr><td>limite Kronecker — MCD</td><td>(Fraction(2, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(2, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>limite Kronecker — MCM</td><td>(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>limite Kronecker — incompletezza segnalata in mcm_strutturato</td><td>False</td><td>False</td><td>OK</td></tr>
+<tr><td>limite Kronecker — MCM strutturato coerente</td><td>(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))</td><td>(Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1))</td><td>OK</td></tr>
+<tr><td>somma_frazioni coefficienti non unitari — numeratore</td><td>(Fraction(-320, 1), Fraction(55, 1), Fraction(39, 1))</td><td>(Fraction(-320, 1), Fraction(55, 1), Fraction(39, 1))</td><td>OK</td></tr>
+<tr><td>somma_frazioni coefficienti non unitari — denominatore</td><td>(Fraction(-72, 1), Fraction(18, 1), Fraction(9, 1))</td><td>(Fraction(-72, 1), Fraction(18, 1), Fraction(9, 1))</td><td>OK</td></tr>
+<tr><td>collaudo somma_frazioni — errore iniettato rilevato</td><td>True</td><td>True</td><td>OK</td></tr>
+<tr><td>collaudo somma_frazioni — risultato del metodo utilizzato</td><td>True</td><td>True</td><td>OK</td></tr>
+</table></body></html>

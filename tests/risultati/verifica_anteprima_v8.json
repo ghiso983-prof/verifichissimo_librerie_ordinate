@@ -1,0 +1,35 @@
+{
+  "controlli": 71,
+  "errori": [],
+  "piattaforma": "offscreen",
+  "dettagli": [
+    {
+      "sezione": "posizionamento",
+      "controlli": 4
+    },
+    {
+      "sezione": "genera_verifiche",
+      "controlli": 26
+    },
+    {
+      "sezione": "genera_esercizi",
+      "controlli": 48
+    },
+    {
+      "sezione": "verifiche_per_livelli",
+      "controlli": 64
+    },
+    {
+      "sezione": "uscita_finestra",
+      "controlli": 67
+    },
+    {
+      "sezione": "cambio_pagina",
+      "controlli": 70
+    },
+    {
+      "sezione": "chiusura",
+      "controlli": 71
+    }
+  ]
+}
